@@ -2,9 +2,10 @@
 
 ## Personal account to Samsung release - 29 November 2026
 
-Owner reports creating a personal Samsung Developer account. Seller Portal
-registration and commercial approval are still unconfirmed; do not treat the
-Developer profile as publishing approval. No account was accessed or changed here.
+Owner reports creating a personal Samsung Developer account, then entering
+Seller Portal and reaching Financial Information. Commercial approval is still
+unconfirmed; this form alone is not proof of publishing approval. No account was
+accessed or changed here.
 Rechecked the official preparation/IAP pages and the public corporate/private
 Seller Guide source on 29 November; local source copies are in ignored output.
 
@@ -32,6 +33,15 @@ Owner steps:
    and country must match the applicable verified seller records. Enter financial
    and identity documents only in Samsung's portal. RenoImagineAI is an app brand,
    not a substitute for the publisher's verified legal name.
+
+The owner's Financial Information screen shows minimum remittance USD 150 by
+default, with USD 50 as its lowest supported setting. This is a payout threshold
+for eligible earnings owed to the seller, not an amount the owner must pay or
+deposit. Lower balances accumulate toward a future settlement under the applicable
+terms; reaching the threshold does not imply instant payment. A higher threshold
+can reduce transfer frequency/receiving fees; a lower one makes smaller balances
+eligible sooner. No threshold or payout method was chosen on the owner's behalf.
+[Settlement overview](https://developer.samsung.com/galaxy-store/learn-about-seller-portal.html).
 
 The preparation page allows explaining use of a public-domain email such as
 Gmail; buying a custom email domain is not automatically required. Samsung says

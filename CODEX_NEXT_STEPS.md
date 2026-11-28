@@ -6,8 +6,11 @@
   seller/IAP requirements and inspect the actual client/native implementation;
   add [account-to-release steps](docs/GOOGLE_PLAY_RELEASE.md#personal-account-to-samsung-release---29-november-2026)
   and app/portal matching requirements to the existing release guide.
-- [ ] Owner confirm Seller Portal registration/status and obtain Samsung's answer
-  on Australian individual/sole-trader eligibility and verification documents.
+- [x] Owner enters Seller Portal and reaches Financial Information. Explain the
+  screenshot's USD 150 default/USD 50 minimum remittance as an earnings payout
+  threshold, not a fee/deposit. No financial details or settings are changed here.
+- [ ] Owner confirm commercial approval/status and obtain Samsung's answer on
+  Australian individual/sole-trader eligibility and verification documents.
 - [ ] After eligibility, agree production package/signing, trial/product terms,
   obtain the official SDK, register app/product IDs, and implement/test real IAP
   plus HTTPS access verification. No account access, purchase or deployment here.
