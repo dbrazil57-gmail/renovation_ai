@@ -1,10 +1,11 @@
 # Testing and storage reference
 
 About thumbnail follow-up, **29 November**: in Help and Settings, check the About
-row shows the whole named logo inside rounded corners, with clear space above,
-below and inside it. Repeat on narrow/enlarged-text screens; opening the row must
-still show the approved full About signature. APK 1.0.21 stays unchanged.
-Source 7cb809d8c6: 11 focused Help/Settings checks/captures and static analysis
+row shows only the camera/house symbol inside rounded corners, with clear space
+above, below and inside it. Tiny lettering must be absent; the readable name
+stays beside the thumbnail. Repeat on narrow/enlarged-text screens; opening the
+row must still show the approved full About signature. APK 1.0.21 stays unchanged.
+Source 4f0b5d87dd: 11 focused Help/Settings checks/captures and static analysis
 pass. Actual Help/About captures cover normal phone, narrow enlarged text and
 desktop widths. Private project data and live AI were not used.
 

@@ -144,11 +144,8 @@ class AppBrandAboutCard extends StatelessWidget {
             dimension: 40,
             child: Padding(
               padding: const EdgeInsets.all(3),
-              child: Image.asset(
-                'assets/brand/renovision-1024.png',
-                fit: BoxFit.contain,
-                cacheWidth: 120,
-                excludeFromSemantics: true,
+              child: const ExcludeSemantics(
+                child: CustomPaint(painter: AppBrandGlyphPainter()),
               ),
             ),
           ),
