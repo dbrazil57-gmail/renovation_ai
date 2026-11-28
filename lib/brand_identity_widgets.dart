@@ -135,12 +135,24 @@ class AppBrandAboutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: ListTile(
-      leading: Image.asset(
-        'assets/brand/renovision-1024.png',
-        width: 40,
-        height: 40,
-        fit: BoxFit.contain,
-        cacheWidth: 120,
+      minVerticalPadding: 8,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: ColoredBox(
+          color: brandForest,
+          child: SizedBox.square(
+            dimension: 40,
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: Image.asset(
+                'assets/brand/renovision-1024.png',
+                fit: BoxFit.contain,
+                cacheWidth: 120,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        ),
       ),
       title: const Text('About $appName'),
       trailing: const Icon(Icons.chevron_right),

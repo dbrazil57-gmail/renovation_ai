@@ -1,5 +1,9 @@
 # RenoImagineAI feature status
 
+About list thumbnail, **29 November**: Help/Settings show the complete named
+logo with rounded corners and inner spacing. The large About dialog and the
+separate symbol-only banner remain unchanged. This follows the 1.0.21 APK.
+
 ## Banner follow-up - 29 November 2026
 
 The header now draws only the shared camera/house symbol beside the readable

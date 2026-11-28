@@ -1,5 +1,15 @@
 # RenoImagineAI next steps
 
+## Rounded About thumbnail - 29 November 2026
+
+- [x] Fix the shared Help/Settings About card: rounded forest tile, inset
+  contain-sized full logo and vertical spacing. Keep the approved About dialog
+  and banner symbol unchanged. No launcher asset or user data change.
+- [x] Pass 11 focused Help/Settings checks/captures and static analysis. Inspect
+  actual Help rows and About dialogs at 390px, 320px/enlarged text and 1280px.
+- [x] Build and HTTP-verify Chrome source 7cb809d8c6 at the same localhost:7357.
+  No new APK requested; the verified 1.0.21 phone package remains unchanged.
+
 ## Banner-only logo clarification - 29 November 2026
 
 - [x] Owner clarifies: remove tiny embedded words from the banner logo, retaining

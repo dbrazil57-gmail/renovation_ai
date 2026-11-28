@@ -1,11 +1,16 @@
 # RenoImagineAI
 
+About thumbnail fix, **29 November 2026**: Help and Settings use the complete
+named logo inside a rounded tile, with inset and vertical spacing to avoid
+truncation. The full About signature and banner symbol remain as approved.
+
 Banner follow-up, **29 November 2026**: the compact header uses the camera/house
 symbol alone, followed by the readable app name and PHOTO-TO-DESIGN. Tiny text
 is removed from the header's artwork. Named launcher/store images and the full
 opening/About signature remain unchanged. This supersedes yesterday's complete
 named-image header layout; APK 1.0.21 still contains yesterday's header.
-Chrome source **`96ddaa02a2`** serves the corrected banner at the same address.
+The banner correction was first served as source **`96ddaa02a2`**; the thumbnail
+follow-up uses **`7cb809d8c6`** at the same Chrome address.
 
 ## Phone test release - 28 November 2026
 
