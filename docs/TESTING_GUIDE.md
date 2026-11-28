@@ -1,5 +1,46 @@
 # Testing and storage reference
 
+## Requested APK 1.0.21 acceptance
+
+For review on **29 November 2026 (Australia/Sydney)**: install
+`output/mobile-test/renovision-test-1.0.21.apk` over the existing installation.
+Version **1.0.21+22**, source **98453e610d** uses the same package/signing as
+1.0.20. Do not uninstall or clear data. Older test APKs remain available.
+
+Package verification passes: RenoImagineAI label and named adaptive foreground,
+optional camera/internet permissions without microphone/storage-write access,
+current public assets including Help and full banner, no private-data files,
+matching update certificate, and 16KB ZIP/native alignment. No paid AI was run.
+Emulator acceptance passes in-place update/restart with the two existing projects,
+room counts, original photo and two sample design versions retained. The new
+header/room-name summaries and About signature are visually inspected; selecting
+a saved design enters Partial and blank changes stay blocked. Existing explicit
+theme preferences are kept. Real camera/S21/provider acceptance remains below.
+
+1. Open the existing app and check project names, room counts, photos, saved
+   designs, provider keys and settings survived. Restart and check them again.
+   Saved projects show up to three newest room names, then +N more if needed.
+2. Check the RenoImagineAI phone icon/title, complete banner and readable name,
+   with no coloured strip. Settings/Help > About shows both taglines. The selected
+   Eucalyptus & stone theme is available; explicit other saved themes remain.
+3. Open an existing room and a fresh room. Check four-step setup, camera/gallery,
+   multiple photos, 24 style choices including Australian, compact palettes and
+   the pinned Send to AI action. Native/climate context must stay optional.
+4. Switch between an original photo and a saved AI design. Original defaults
+   New design; saved AI design defaults Partial. Blank Partial/Precise sending
+   stays disabled; add a change and review the prompt before provider confirmation.
+   Cancel confirmation to test without a charge. Optionally confirm one real AI
+   request yourself, then compare the result and its usage/diagnostics.
+5. Check saved-image zoom/landscape/compare, divider/thumbnail strip, local paint,
+   tiles with separate grout colour, and review/send AI polish. A real-camera
+   design should return to its overlay. This is a generated still, not tracked AR.
+6. Save/Open a portable project, save/share an image and play Help recordings.
+   Confirm the chosen image, settings and designs survive app close/reopen.
+
+Public release is a separate milestone: Samsung seller approval, official IAP/
+products, hosted licence verification, support/privacy destinations, production
+signing and real-phone acceptance remain. This private APK has no trial expiry.
+
 ## Named branding, complete banner and project room names - 28 November 2026
 
 Use the same http://localhost:7357/ profile and refresh normally after the ready

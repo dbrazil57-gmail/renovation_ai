@@ -1,5 +1,43 @@
 # RenoImagineAI
 
+## Phone test release - 28 November 2026
+
+**1.0.21+22**, shared source **`98453e610d`**:
+[Download the new test APK](output/mobile-test/renovision-test-1.0.21.apk).
+Install over the existing app; keep app storage and do not uninstall. Package ID
+and signing certificate match 1.0.20. The private build has no software expiry;
+AI use still uses the user's separate provider key and provider charges.
+
+Today's completed work:
+
+- Confirm RenoImagineAI, camera/house icon 06, PHOTO-TO-DESIGN and both taglines.
+  Apply the complete artwork, fix the clipped banner/fallback-font strip, keep
+  the compact 44px header and add the larger signature to opening/About.
+- Apply the selected Eucalyptus & stone palette, preserving saved alternative
+  themes. Add one Australian style among 24 global choices; keep climate/native
+  planting context optional and retain older saved style identifiers.
+- Preview up to three newest active room names on saved-project cards, with an
+  always-visible +N more count and no changes to project data or opening actions.
+- Refresh all seven Help clips, prepare current Samsung copy, named icon,
+  screenshots, welcome signature and 32-second promo draft. Commit source and
+  documentation; keep generated/private files ignored.
+- Research Samsung eligibility and BYO distribution/licensing. Implement and
+  test signed-access client groundwork; live Samsung checkout, hosted licensing,
+  privacy/support endpoints and seller approval are still required for selling.
+
+The full regression suite passes 501 tests, followed by 30 final focused UI/
+capture checks and six Help checks. Static analysis and Chrome/Android builds
+pass. This APK passes signing, package/version, source-asset, private-file and
+16KB native/ZIP alignment checks. Phone camera, real AI quality and final UI
+acceptance remain manual; use the [tomorrow checklist](docs/TESTING_GUIDE.md#requested-apk-1021-acceptance).
+The local emulator passes updating over 1.0.20, retained projects/photos/designs,
+blank Partial readiness, new banner/room names, About and app-restart checks.
+
+APK size: 86,394,779 bytes. SHA256:
+`D88AA90F898098E983A0EAB78477ABB5008C14F00D20711A95624F70EF57A8D7`.
+Previous versioned APKs are preserved; the unversioned test APK points to 1.0.21.
+The dated paragraphs below record earlier batches and their validation state.
+
 Approved named-brand update, **28 November 2026**: the full-colour icon includes
 RenoImagineAI and PHOTO-TO-DESIGN. The title banner uses that complete image,
 fitted without cropping, plus readable name/descriptor. Opening and About show

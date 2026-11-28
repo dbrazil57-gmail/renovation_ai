@@ -1,5 +1,11 @@
 # RenoImagineAI - store release guide
 
+Private test package **1.0.21+22** (28 November) includes the current approved
+branding and app changes. It retains the existing development signing/app ID for
+safe updates and has no software expiry. It is a phone-test APK, not the final
+store-signed binary, enabled Samsung checkout or proof of seller approval.
+Acceptance is in the [phone test checklist](TESTING_GUIDE.md#requested-apk-1021-acceptance).
+
 ## Samsung individual-publisher eligibility - 28 November
 
 The detailed Seller Portal guide resolves the earlier private/corporate ambiguity:

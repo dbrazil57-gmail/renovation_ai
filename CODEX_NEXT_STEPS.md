@@ -1,5 +1,24 @@
 # RenoImagineAI next steps
 
+## Day-end phone test release - 28 November 2026
+
+- [x] Complete today's approved branding/theme/Australian-style/project-summary
+  changes, current Help/store drafts and source/documentation review.
+- [x] Build **1.0.21+22**, source **98453e610d**. Verify matching 1.0.20 signing
+  and package identity, new label/icon, permissions, all current bundled assets,
+  excluded private files and 16KB native/ZIP alignment. Preserve older APKs.
+- [x] Update the existing Android emulator over 1.0.20 with no data clearing.
+  Retain both projects, room counts, original photo and two sample designs;
+  check Partial/empty-change readiness, new header/room summaries and About.
+  Restart and recheck retained projects. Native screenshots inspected; no paid AI.
+- [ ] Owner review [APK 1.0.21 acceptance](docs/TESTING_GUIDE.md#requested-apk-1021-acceptance)
+  tomorrow. Install over the old app; do not uninstall or clear storage.
+
+This completes today's local implementation, not public-store readiness. Seller
+eligibility, official Samsung SDK/products, HTTPS licensing authority, final
+trial/pricing terms, public support/privacy destinations and production signing
+remain the explicit launch prerequisites below. No service or purchase is live.
+
 ## Approved named branding, banner and project summaries - 28 November 2026
 
 - [x] Owner approves named camera/house preview. Apply the full-colour named icon
@@ -381,7 +400,8 @@ Foreign-language UI/AI translation is deferred by the owner's later **English fo
 now** choice. Extra providers are optional after current-model comparison; no
 Claude/Bedrock image adapter exists. Full photo/database encryption, accounts,
 subscriptions and an optional paid desktop companion remain product decisions.
-The approved olive/cream A icon is installed; public name/logo clearance remains.
+The earlier olive/cream icon is superseded by the approved RenoImagineAI named
+camera/house artwork in 1.0.21; public name/logo clearance remains.
 
 ### Required changes and mode-specific review
 

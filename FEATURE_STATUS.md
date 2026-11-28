@@ -1,5 +1,22 @@
 # RenoImagineAI feature status
 
+## Current phone package - 28 November 2026
+
+APK **1.0.21+22**, source **98453e610d**, includes all completed 28 November
+branding, Eucalyptus & stone, global Australian-style/context, Help and project
+summary work. Package identity and signing certificate match 1.0.20, preserving
+update continuity. The test APK has no software expiry and does not ship AI keys.
+Source-asset/private-file, permission, signature and 16KB alignment checks pass.
+The 501-test suite, 30 final focused checks and six Help checks are recorded;
+real-phone/real-provider acceptance remains separate from automated validation.
+The existing emulator passes an in-place 1.0.20 update and restart, retaining both
+projects, original photo and two sample versions. New header/room names, About
+and blank Partial readiness are checked without a real provider connection.
+
+Samsung public payments, native IAP SDK, hosted licence authority, feedback
+delivery and public privacy/support destinations are not live. Today's seller
+research and signed-access client preparation do not complete those services.
+
 ## Named logo, About and saved-project previews - 28 November 2026
 
 Approved colour launcher artwork now includes RenoImagineAI / PHOTO-TO-DESIGN,
