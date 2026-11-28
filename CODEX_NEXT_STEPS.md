@@ -1,5 +1,16 @@
 # RenoImagineAI next steps
 
+## Banner-only logo clarification - 29 November 2026
+
+- [x] Owner clarifies: remove tiny embedded words from the banner logo, retaining
+  the readable text alongside. Use the shared camera/house vector symbol at the
+  existing 44px/36px size. Keep the full named logo in other branded areas.
+- [x] Pass 21 focused checks including disposable phone/wide captures; static
+  analysis is clean. Keep APK 1.0.21 unchanged; phone packaging waits for the
+  next explicit request.
+- [x] Build and HTTP-verify Chrome release source 96ddaa02a2 at localhost:7357.
+  Verify the existing phone APK checksum is unchanged. No new APK requested.
+
 ## Day-end phone test release - 28 November 2026
 
 - [x] Complete today's approved branding/theme/Australian-style/project-summary

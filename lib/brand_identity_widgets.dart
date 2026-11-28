@@ -10,12 +10,10 @@ class AppBrandHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       ExcludeSemantics(
-        child: Image.asset(
-          'assets/brand/renovision-1024.png',
+        child: SizedBox(
           width: markSize,
           height: markSize,
-          fit: BoxFit.contain,
-          cacheWidth: 160,
+          child: const CustomPaint(painter: AppBrandGlyphPainter()),
         ),
       ),
       const SizedBox(width: 8),

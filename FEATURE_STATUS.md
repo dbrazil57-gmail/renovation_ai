@@ -1,5 +1,14 @@
 # RenoImagineAI feature status
 
+## Banner follow-up - 29 November 2026
+
+The header now draws only the shared camera/house symbol beside the readable
+RenoImagineAI / PHOTO-TO-DESIGN text, removing the duplicate tiny words inside
+the previous logo tile. Existing dimensions and all named icon/signature artwork
+elsewhere are retained. This source follow-up is not yet in the 1.0.21 phone APK.
+Source 96ddaa02a2 passes 21 focused checks/captures and static analysis; current
+phone/wide captures retain the full named About artwork.
+
 ## Current phone package - 28 November 2026
 
 APK **1.0.21+22**, source **98453e610d**, includes all completed 28 November

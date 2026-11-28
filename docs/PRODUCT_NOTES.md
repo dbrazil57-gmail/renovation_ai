@@ -1,5 +1,14 @@
 # Product and research reference
 
+## Banner symbol only - 29 November
+
+Owner clarifies the duplicate banner wording: remove the tiny embedded words
+from the logo artwork, not the readable text next to it. Draw the shared tight
+camera/house paths in AppBrandHeader, at the existing 44px/36px dimensions. Keep
+the full named launcher/store images and opening/About signature. This overrides
+the 28 November named-PNG header decision without changing the approved identity.
+No new bitmap generation, platform icon export or user-data change is needed.
+
 ## Approved full branding and saved-room previews - 28 November
 
 Owner accepts the named-logo previews and asks to add them. Apply the camera/roof/

@@ -1,5 +1,18 @@
 # Testing and storage reference
 
+## Banner clarification - 29 November 2026
+
+Refresh the same localhost:7357/profile after the ready message. Check the
+header camera/house artwork contains no tiny app-name/descriptor lettering;
+readable RenoImagineAI and PHOTO-TO-DESIGN remain alongside it. Check phone and
+wide layouts, then Settings/Help > About: the full named signature must remain.
+Do not clear saved work. APK 1.0.21 remains yesterday's verified package; this
+small banner correction waits for the next explicitly requested phone build.
+Source **96ddaa02a2**: static analysis and 21 focused existing checks/captures
+pass. Inspect phone/wide Projects and About screenshots; no original data,
+launcher assets or previous APK is modified by these checks.
+Release web build and HTTP source-marker verification pass at the same address.
+
 ## Requested APK 1.0.21 acceptance
 
 For review on **29 November 2026 (Australia/Sydney)**: install

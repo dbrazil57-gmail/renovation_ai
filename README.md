@@ -1,5 +1,12 @@
 # RenoImagineAI
 
+Banner follow-up, **29 November 2026**: the compact header uses the camera/house
+symbol alone, followed by the readable app name and PHOTO-TO-DESIGN. Tiny text
+is removed from the header's artwork. Named launcher/store images and the full
+opening/About signature remain unchanged. This supersedes yesterday's complete
+named-image header layout; APK 1.0.21 still contains yesterday's header.
+Chrome source **`96ddaa02a2`** serves the corrected banner at the same address.
+
 ## Phone test release - 28 November 2026
 
 **1.0.21+22**, shared source **`98453e610d`**:
