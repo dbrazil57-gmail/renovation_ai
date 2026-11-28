@@ -1,5 +1,14 @@
 # RenoImagineAI next steps
 
+## Named logo and tagline placement - 28 November 2026
+
+- [x] Answer current/proposed placement of both taglines. Render the requested
+  named camera/house logo with PHOTO-TO-DESIGN, closer to reference 06, alongside
+  a large welcome/About/store layout and true 48/72/96px samples.
+- [ ] Finalise named-icon and large-brand placement after the visual review;
+  current launcher assets/Chrome remain unchanged. Keep the approved 44px header.
+  Permanent opening/About presentation is proposed, not yet implemented.
+
 ## Header logo sizes - 28 November 2026
 
 - [x] Preview current 44px against 72px and 96px artwork in the Eucalyptus & stone

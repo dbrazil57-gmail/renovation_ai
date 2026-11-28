@@ -1,5 +1,26 @@
 # Product and research reference
 
+## Named camera logo and tagline placement - 28 November
+
+Owner asks where Snap. Imagine. Renovate. / Australian designed. Globally inspired.
+will appear, and wants the logo closer to the supplied 06 crop with RenoImagineAI
+and PHOTO-TO-DESIGN beneath the camera. Prepare a full named logo/icon preview in
+Eucalyptus & stone, with the four inner viewfinder corners and simplified house
+roof/window from the reference. Also render a larger welcome/About/store layout
+including both taglines and actual-size 48/72/96px samples.
+
+Review assets: ignored `output/design-review/named-logo/` contains
+`icon-with-name.png`, `welcome-branding.png` and `named-logo-and-taglines.png`.
+These are native vector/text renders, not a change to installed launcher assets.
+The small descriptor is difficult to read at phone-icon sizes; retain that tradeoff
+for the owner's review rather than claiming large artwork is legible at 48px.
+
+Current taglines are in brand/store artwork, not a permanent opening/About panel.
+Suggested placement is the opening/About view and large store/website banners;
+keep the approved 44px header treatment compact. The named-icon/large-layout
+previews have not been installed or published, and current source/Chrome remain
+unchanged pending the new visual review.
+
 ## Header logo size comparison - 28 November
 
 Owner asks to try 72px and 96px artwork from the brand sheet. Render both beside
