@@ -68,6 +68,7 @@ flutter:
   assets:
     - assets/inspiration/
     - assets/walkthroughs/
+    - assets/brand/renovision-1024.png
     - assets/demo/
 
   # The following line ensures that the Material Icons font is

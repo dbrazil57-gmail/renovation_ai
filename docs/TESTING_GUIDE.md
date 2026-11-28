@@ -1,8 +1,37 @@
 # Testing and storage reference
 
+## Named branding, complete banner and project room names - 28 November 2026
+
+Use the same http://localhost:7357/ profile and refresh normally after the ready
+message. Source **`98453e610d`** replaces the old symbol-only banner. The full
+suite passes 501 tests; 30 final focused UI/capture checks pass, with eight actual
+phone/wide project, workspace, opening and About screenshots inspected. Seven
+current Help recordings pass and all clips fully decode; six Help checks pass.
+The intermediate fallback-font strip is corrected by inheriting the app font.
+Static analysis, Android Kotlin/resource compilation and the release web build
+pass; HTTP checks confirm the current source, theme and exact banner PNG. The
+existing 1.0.20 APK checksum is unchanged; physical launcher acceptance is pending
+the next requested APK. No paid AI or existing browser data was used by checks.
+
+1. Check the main banner: full named camera image without cropping, readable
+   RenoImagineAI and PHOTO-TO-DESIGN beside it, original toolbar height. Repeat
+   on a narrow screen and with large text; name/descriptor should fit proportionally.
+2. Settings > About RenoImagineAI and Help > About show the full signature,
+   descriptor and both taglines. Close it and confirm the prior page/draft remains.
+   Opening shows the same branding only while storage opens; no delay is added.
+3. Saved projects show their room count plus names. With five rooms, only the
+   newest three names appear, with +2 more. Long names must not hide that count.
+   Deleted rooms must disappear from the preview; opening the project still works.
+4. Reopen old projects and check photos, saved designs, provider keys and room
+   settings. Room summaries and branding must not mark a project file dirty.
+5. At the next requested APK, update over the current installation and check the
+   full-colour named launcher icon under Samsung's chosen mask. Android themed
+   monochrome icons and browser favicons intentionally use the compact symbol.
+   No APK is built here; installed phone branding will not update yet.
+
 ## Eucalyptus palette and global Australian style - 28 November 2026
 
-Source **`366507ba86`**: all **500 regression tests pass**, including the corrected
+Prior source **`366507ba86`**: all **500 regression tests passed**, including the corrected
 picker expectation of 24 selectable styles (historical IDs stay readable).
 Static analysis, Android Kotlin/resource compilation and release web build pass.
 Eight capture runs refresh seven Help clips plus phone/desktop widget previews;

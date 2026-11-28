@@ -15,10 +15,40 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('export selected RenoImagineAI mark', () async {
-    Future<Uint8List> png(int size, {bool rounded = false}) async {
+    final packages = jsonDecode(
+      await File('.dart_tool/package_config.json').readAsString(),
+    ) as Map;
+    final flutter = (packages['packages'] as List).cast<Map>().firstWhere(
+      (p) => p['name'] == 'flutter',
+    );
+    final flutterRoot = Directory.fromUri(
+      File('.dart_tool/package_config.json').absolute.uri
+          .resolve(flutter['rootUri'] as String),
+    ).parent.parent;
+    final iconFont = await File(
+      '${flutterRoot.path}/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
+    ).readAsBytes();
+    await (FontLoader(
+      'BrandIcon',
+    )..addFont(Future.value(ByteData.sublistView(iconFont)))).load();
+    Future<Uint8List> png(
+      int size, {
+      bool rounded = false,
+      bool symbolOnly = false,
+      bool foreground = false,
+    }) async {
       final recorder = ui.PictureRecorder();
-      AppBrandMarkPainter(rounded: rounded)
-          .paint(ui.Canvas(recorder), ui.Size.square(size.toDouble()));
+      if (symbolOnly) {
+        AppBrandMarkPainter(rounded: rounded)
+            .paint(ui.Canvas(recorder), ui.Size.square(size.toDouble()));
+      } else {
+        AppNamedIconPainter(
+          rounded: rounded,
+          background: !foreground,
+          contentScale: foreground ? .7 : 1,
+          fontFamily: 'BrandIcon',
+        ).paint(ui.Canvas(recorder), ui.Size.square(size.toDouble()));
+      }
       final picture = recorder.endRecording();
       final image = await picture.toImage(size, size);
       final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
@@ -41,8 +71,77 @@ void main() {
 
     Future<void> text(String path, String value) =>
         write(path, utf8.encode(value));
-    await text('assets/brand/renovision.svg', appBrandSvg());
+    await text('assets/brand/renovision.svg', appNamedBrandSvg());
+    await text('assets/brand/renovision-symbol.svg', appBrandSvg());
     await write('assets/brand/renovision-1024.png', await png(1024));
+    // Larger signature for store/website artwork; never squeeze both taglines
+    // into the phone launcher tile. No font file is copied into the project.
+    final welcomeRecorder = ui.PictureRecorder();
+    final welcomeCanvas = ui.Canvas(welcomeRecorder);
+    welcomeCanvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 620, 620),
+        const Radius.circular(30),
+      ),
+      Paint()..color = brandForest,
+    );
+    welcomeCanvas.save();
+    welcomeCanvas.translate(310 - 76 * 3.5 / 2, 155 - 66 * 3.5 / 2);
+    const AppBrandGlyphPainter().paint(
+      welcomeCanvas,
+      const Size(76 * 3.5, 66 * 3.5),
+    );
+    welcomeCanvas.restore();
+    void welcomeLabel(
+      InlineSpan text,
+      double y,
+      double size, {
+      Color colour = brandWhite,
+      double tracking = 0,
+      FontWeight weight = FontWeight.normal,
+    }) {
+      final painter = TextPainter(
+        text: TextSpan(
+          style: TextStyle(
+            fontFamily: 'BrandIcon',
+            fontSize: size,
+            color: colour,
+            letterSpacing: tracking,
+            fontWeight: weight,
+          ),
+          children: [text],
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 620);
+      painter.paint(welcomeCanvas, Offset((620 - painter.width) / 2, y));
+      painter.dispose();
+    }
+
+    welcomeLabel(appBrandNameSpan, 293, 49, weight: FontWeight.w600);
+    welcomeLabel(const TextSpan(text: appDescriptor), 367, 17, tracking: 3.5);
+    welcomeCanvas.drawLine(
+      const Offset(240, 425),
+      const Offset(380, 425),
+      Paint()..color = brandEucalyptus,
+    );
+    welcomeLabel(const TextSpan(text: appTagline), 461, 26);
+    welcomeLabel(
+      const TextSpan(text: appDescription),
+      514,
+      20,
+      colour: const Color(0xFFC4CDBF),
+    );
+    final welcomePicture = welcomeRecorder.endRecording();
+    final welcomeImage = await welcomePicture.toImage(620, 620);
+    final welcomeBytes = await welcomeImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    await write(
+      'assets/brand/renovision-welcome.png',
+      welcomeBytes!.buffer.asUint8List(),
+    );
+    welcomeImage.dispose();
+    welcomePicture.dispose();
     for (final (density, size) in [
       ('mdpi', 48),
       ('hdpi', 72),
@@ -56,6 +155,10 @@ void main() {
       );
     }
     final vector = appBrandAndroidVector();
+    await write(
+      'android/app/src/main/res/drawable-nodpi/renovision_named_foreground.png',
+      await png(512, foreground: true),
+    );
     await text(
       'android/app/src/main/res/drawable/renovision_foreground.xml',
       vector,
@@ -67,10 +170,13 @@ void main() {
     for (final version in [26, 33]) {
       await text(
         'android/app/src/main/res/mipmap-anydpi-v$version/ic_launcher.xml',
-        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/renovision_icon_background"/><foreground android:drawable="@drawable/renovision_foreground"/>${version >= 33 ? '<monochrome android:drawable="@drawable/renovision_foreground"/>' : ''}</adaptive-icon>',
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/renovision_icon_background"/><foreground android:drawable="@drawable/renovision_named_foreground"/>${version >= 33 ? '<monochrome android:drawable="@drawable/renovision_foreground"/>' : ''}</adaptive-icon>',
       );
     }
-    await write('web/favicon.png', await png(32, rounded: true));
+    await write(
+      'web/favicon.png',
+      await png(32, rounded: true, symbolOnly: true),
+    );
     final manifest =
         jsonDecode(await File('web/manifest.json').readAsString()) as Map;
     manifest['background_color'] = '#${brandRgbHex(brandForestArgb)}';
@@ -79,7 +185,7 @@ void main() {
       'web/manifest.json',
       const JsonEncoder.withIndent('    ').convert(manifest),
     );
-    await text('web/icons/renovision.svg', appBrandSvg());
+    await text('web/icons/renovision.svg', appNamedBrandSvg());
     for (final size in [192, 512]) {
       await write('web/icons/Icon-$size.png', await png(size, rounded: true));
       await write('web/icons/Icon-maskable-$size.png', await png(size));
@@ -177,10 +283,11 @@ void main() {
       222,
       size: 38,
     );
-    label(const TextSpan(text: appTagline), 294, size: 26);
+    label(const TextSpan(text: appDescriptor), 278, size: 14);
+    label(const TextSpan(text: appTagline), 316, size: 26);
     label(
       const TextSpan(text: appDescription),
-      346,
+      364,
       size: 20,
       colour: const Color(0xFFC4CDBF),
     );
@@ -199,7 +306,10 @@ void main() {
     ]) {
       canvas.save();
       canvas.translate(x - size / 2, 590 - size / 2);
-      const AppBrandMarkPainter(rounded: true).paint(canvas, Size.square(size));
+      const AppNamedIconPainter(
+        rounded: true,
+        fontFamily: 'BrandIcon',
+      ).paint(canvas, Size.square(size));
       canvas.restore();
       final painter = TextPainter(
         text: TextSpan(

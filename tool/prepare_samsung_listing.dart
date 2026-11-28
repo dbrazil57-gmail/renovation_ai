@@ -87,6 +87,8 @@ Future<void> main() async {
   final icon = File('${output.path}/draft-icon-512.png');
   await File('macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png')
       .copy(icon.path);
+  await File('assets/brand/renovision-welcome.png')
+      .copy('${output.path}/draft-welcome-branding.png');
 
   final shots = [
     ('01-room-photos', 'design', 4.6),
@@ -196,7 +198,7 @@ Future<void> main() async {
           : 'DRAFT SAMPLE  |  Recorded app UI; AI / camera / file picker simulated',
     );
     final eyebrow = '${work.path}/eyebrow.txt';
-    await File(eyebrow).writeAsString(appName);
+    await File(eyebrow).writeAsString('$appName  |  $appDescriptor');
     final panel = scene.photo
         ? '[0:v]scale=700:520:force_original_aspect_ratio=decrease,pad=720:540:(ow-iw)/2:(oh-ih)/2:color=0x${brandRgbHex(brandPaperArgb)}[panel];'
         : '[0:v]scale=300:600[panel];';

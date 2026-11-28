@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
-import 'brand_mark.dart';
+import 'brand_identity_widgets.dart';
 import 'app_brand.dart';
 import 'screens.dart';
 import 'store.dart';
@@ -77,18 +77,19 @@ class _RenovisionStartupState extends State<RenovisionStartup> {
     if (store != null) return RenovisionApp(store: store!);
     return MaterialApp(
       title: appName,
+      debugShowCheckedModeBanner: false,
       theme: buildRenovisionTheme(),
       home: Scaffold(
         body: SafeArea(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppBrandMark(size: 48),
+                    const AppBrandSignature(compact: true),
                     const SizedBox(height: 16),
                     Text(
                       failed

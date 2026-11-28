@@ -1,5 +1,35 @@
 # Product and research reference
 
+## Approved full branding and saved-room previews - 28 November
+
+Owner accepts the named-logo previews and asks to add them. Apply the camera/roof/
+four-viewfinder-corner identity, name and PHOTO-TO-DESIGN to full-colour launcher
+assets and a larger opening/About signature with both taglines. Use Flutter SDK
+Roboto when generating distributed raster artwork; never copy a Windows font
+file into the app. Adaptive Android colour icons use a transparent named bitmap
+with safe-area padding, while themed monochrome icons keep the shared simplified
+camera symbol. Browser favicons also retain the compact symbol for legibility.
+
+Owner reports the title banner looks clipped/different at localhost:7357. That
+running build was still the earlier symbol layout. The new banner uses the actual
+complete named PNG with contain sizing, plus readable name and descriptor beside
+it; do not crop/cover the image or substitute another mark. Keep the approved
+44px/36px sizes and 52px toolbar. About is reachable in Settings and Help after the
+brief storage-opening screen disappears; no forced splash/onboarding delay.
+
+The owner also spots a white/green strip in an intermediate screenshot. This was
+the wordmark rendered with the widget-test fallback font after overriding its
+inherited text style. Merge the colour/size styling into the existing text style
+instead, so the wordmark retains the app font. Final phone/wide opening, About
+and project captures show ordinary readable RenoImagineAI text with no strip.
+
+Owner asks for room names under saved projects. Show three newest-created active
+rooms in the store's existing order, with +N more when needed. Keep that count
+outside the truncating name text so long names cannot hide it. Limit names to two
+lines, use display names including Live labels, exclude deleted rooms and keep
+the existing project-open/delete actions. This is not a last-used ranking and
+adds no tracking, schema migration or AI work.
+
 ## Named camera logo and tagline placement - 28 November
 
 Owner asks where Snap. Imagine. Renovate. / Australian designed. Globally inspired.
@@ -15,11 +45,10 @@ These are native vector/text renders, not a change to installed launcher assets.
 The small descriptor is difficult to read at phone-icon sizes; retain that tradeoff
 for the owner's review rather than claiming large artwork is legible at 48px.
 
-Current taglines are in brand/store artwork, not a permanent opening/About panel.
+At this earlier preview stage, taglines were only in brand/store artwork.
 Suggested placement is the opening/About view and large store/website banners;
 keep the approved 44px header treatment compact. The named-icon/large-layout
-previews have not been installed or published, and current source/Chrome remain
-unchanged pending the new visual review.
+previews were not installed or published until the approval recorded above.
 
 ## Header logo size comparison - 28 November
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'walkthrough_content.dart';
 import 'walkthrough_video.dart';
 import 'sample_flow.dart';
+import 'brand_identity_widgets.dart';
 
 Future<void> showAppWalkthroughs(BuildContext context) => Navigator.push<void>(
   context,
@@ -133,6 +134,7 @@ class AppWalkthroughsScreen extends StatelessWidget {
                     onTap: () => _open(context, guide),
                   ),
                 ),
+              const AppBrandAboutCard(),
             ],
           ),
         ),

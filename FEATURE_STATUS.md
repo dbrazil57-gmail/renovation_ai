@@ -1,5 +1,25 @@
 # RenoImagineAI feature status
 
+## Named logo, About and saved-project previews - 28 November 2026
+
+Approved colour launcher artwork now includes RenoImagineAI / PHOTO-TO-DESIGN,
+with the referenced four-corner camera/house symbol. The banner shows the entire
+canonical image with contain sizing, name/descriptor beside it and the retained
+44px/36px header sizes. Opening and Settings/Help > About display both taglines.
+Short screens can scroll the opening/About content; no startup delay is added.
+Android themed monochrome/browser favicon variants use the same compact symbol.
+
+Saved-project cards show count and up to three newest active room display names,
+with an always-visible +N more count. Two-line truncation keeps cards compact;
+deleted rooms stay excluded. Existing open/delete behaviour and local data remain.
+
+Source **`98453e610d`**: the full **501-test** suite and **30 final focused
+UI/capture checks** pass. All seven Help clips are refreshed and fully decoded.
+Samsung review draft contains 13 packaged files, including the named icon and
+larger welcome artwork. The same Chrome address is retained; no APK is built.
+Static analysis, Android Kotlin/resource compilation and the release web build
+pass; the served source marker, theme and complete banner PNG are verified.
+
 ## Eucalyptus & stone and global style choices - 28 November 2026
 
 Current selected palette: forest #243C34, muted eucalyptus #9BB29E, action green
@@ -14,7 +34,7 @@ property country or climate automatically. Native/climate guidance is an optiona
 Australian-property setting. Five earlier Australian style IDs remain readable
 in saved rooms/recipes and can be removed from old selections; new pickers hide
 them. Existing data, project formats and room-design palettes are preserved.
-Source **`366507ba86`**: all **500 tests pass**, static analysis, Android
+Prior palette source **`366507ba86`**: all **500 tests passed**, static analysis, Android
 Kotlin/resource compilation and release web build pass. Eight capture runs and
 six Help checks pass; all seven updated clips fully decode. Current Samsung draft
 has the new icon, screenshots, 32-second promo and Australian-designed/global-style

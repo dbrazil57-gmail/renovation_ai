@@ -5,6 +5,8 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:renovision_ai/app_appearance.dart';
 import 'package:renovision_ai/app_appearance_widgets.dart';
+import 'package:renovision_ai/app_brand.dart';
+import 'package:renovision_ai/brand_identity_widgets.dart';
 import 'package:renovision_ai/file_transfer.dart';
 import 'package:renovision_ai/main.dart';
 import 'package:renovision_ai/screens.dart';
@@ -130,6 +132,17 @@ void main() {
         expect(find.byType(SettingsTab), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
+      final about = find.byType(AppBrandAboutCard);
+      await revealFocusControl(tester, about, 150);
+      await tester.pumpAndSettle();
+      await tester.tap(about);
+      await tester.pumpAndSettle();
+      expect(find.text(appDescriptor), findsOneWidget);
+      expect(find.text(appTagline), findsOneWidget);
+      expect(find.text(appDescription), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsTab), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(

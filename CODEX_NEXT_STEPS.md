@@ -1,13 +1,36 @@
 # RenoImagineAI next steps
 
+## Approved named branding, banner and project summaries - 28 November 2026
+
+- [x] Owner approves named camera/house preview. Apply the full-colour named icon
+  with PHOTO-TO-DESIGN to platform launcher assets, using the shared vector paths
+  and Flutter SDK Roboto raster rendering. Keep package IDs/signing/data unchanged.
+- [x] Use the complete canonical image with contain sizing in the title banner,
+  with readable name/descriptor alongside it, rather than the older symbol-only
+  layout. Keep 44px (36px narrow) artwork and the existing 52px toolbar.
+- [x] Add the full signature and both taglines to the opening progress panel and
+  About, accessible from Settings and Help. Loading does not gain an artificial
+  delay; opening/About stay scrollable on short screens and preserve navigation.
+- [x] Saved projects show room count plus up to three newest active room names,
+  followed by a separate +N more count. Names truncate at two lines; the extra
+  count remains visible. Deleted rooms are excluded; no new recency data is stored.
+- [x] Pass the full 501-test suite, 30 final focused UI/capture checks, seven final
+  recording runs and six Help checks. Inspect phone/wide opening/About/main
+  captures; refresh all seven Help clips and verify full decode. Static analysis,
+  Android Kotlin/resource compilation and release web build pass. Chrome source
+  98453e610d is verified at the same address, including canonical banner PNG bytes.
+- [x] Regenerate and inspect the current Samsung draft, named icon, larger welcome
+  signature, screenshots and 32-second trailer; ZIP has 13 files. No upload/APK.
+- [ ] Owner review Chrome branding and compact room names. Phone launcher changes
+  wait for the next requested APK; the existing 1.0.20 APK is unchanged.
+
 ## Named logo and tagline placement - 28 November 2026
 
 - [x] Answer current/proposed placement of both taglines. Render the requested
   named camera/house logo with PHOTO-TO-DESIGN, closer to reference 06, alongside
   a large welcome/About/store layout and true 48/72/96px samples.
-- [ ] Finalise named-icon and large-brand placement after the visual review;
-  current launcher assets/Chrome remain unchanged. Keep the approved 44px header.
-  Permanent opening/About presentation is proposed, not yet implemented.
+- [x] Owner approves the previews; apply named launcher artwork and permanent
+  opening/About presentation in the current implementation batch above.
 
 ## Header logo sizes - 28 November 2026
 

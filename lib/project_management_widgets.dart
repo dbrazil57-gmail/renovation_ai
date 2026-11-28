@@ -7,6 +7,43 @@ import 'project_backup.dart';
 import 'protected_backup.dart';
 import 'backup_password_dialog.dart';
 
+/// The store supplies active rooms newest first; keep the project list compact.
+class ProjectRoomSummary extends StatelessWidget {
+  final List<RenovationRoom> rooms;
+  const ProjectRoomSummary({super.key, required this.rooms});
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('${rooms.length} ${rooms.length == 1 ? 'room' : 'rooms'}'),
+      if (rooms.isNotEmpty)
+        Tooltip(
+          message: 'Newest rooms added to this project',
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  rooms.take(3).map((room) => room.displayName).join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              if (rooms.length > 3) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '+${rooms.length - 3} more',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
 class ImportProjectRoomsButton extends StatefulWidget {
   final RenovisionStore store;
   final RenovationProject target;

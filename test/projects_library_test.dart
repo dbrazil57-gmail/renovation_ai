@@ -69,6 +69,56 @@ void main() {
   }
 
   testWidgets(
+    'saved projects preview newest active rooms and keep extra count visible',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final names = ['Kitchen', 'Living room', 'Bedroom', 'Patio', 'Study'];
+      final rooms = <RenovationRoom>[];
+      for (var i = 0; i < names.length; i++) {
+        final room = await store.createRoom(
+          projectId: project.id,
+          name: names[i],
+          originalImage: image,
+        );
+        rooms.add(room);
+        await store.records.put('room:${room.id}', {
+          ...room.toMap(),
+          'created': DateTime(2026, 1, i + 1).toIso8601String(),
+        });
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ProjectsTab(store: store)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(project.name),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('5 rooms'), findsOneWidget);
+      expect(find.text('Study · Patio · Bedroom'), findsOneWidget);
+      expect(find.text('+2 more'), findsOneWidget);
+      await store.deleteRoom(rooms.last.id, confirmation: 'Study');
+      await tester.pumpAndSettle();
+      expect(find.text('4 rooms'), findsOneWidget);
+      expect(find.text('Patio · Bedroom · Living room'), findsOneWidget);
+      expect(find.text('+1 more'), findsOneWidget);
+      expect(find.text('Study · Patio · Bedroom'), findsNothing);
+      await tester.tap(find.text(project.name));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProjectScreen), findsOneWidget);
+      expect(store.deletedRoomsFor(project.id).single.id, rooms.last.id);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'compact Projects keeps file opening separate from saved-project navigation and help',
     (tester) async {
       final room = await store.createRoom(

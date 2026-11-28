@@ -46,6 +46,7 @@ import 'camera_room_view.dart';
 import 'home_cover_widgets.dart';
 import 'live_design_screen.dart';
 import 'app_appearance_widgets.dart';
+import 'brand_identity_widgets.dart';
 import 'storage_privacy_widgets.dart';
 import 'design_recipe_widgets.dart';
 import 'design_recipe.dart';
@@ -58,7 +59,6 @@ import 'local_paint.dart'
         isPaintRefinementPrompt,
         paintRefinementRequestPrompt,
         LocalFinish;
-import 'brand_mark.dart';
 import 'room_delete_widgets.dart';
 import 'brief_readiness.dart';
 import 'brief_readiness_widgets.dart';
@@ -342,16 +342,8 @@ class _AppShellState extends State<AppShell> {
       page: {'page': 'home', 'tab': selected},
       child: Scaffold(
         appBar: AppBar(
-          title: Row(
-            children: [
-              ExcludeSemantics(
-                child: AppBrandMark(
-                  size: MediaQuery.sizeOf(context).width < 360 ? 36 : 44,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Expanded(child: AppBrandWordmark()),
-            ],
+          title: AppBrandHeader(
+            markSize: MediaQuery.sizeOf(context).width < 360 ? 36 : 44,
           ),
           actions: [
             if (MediaQuery.sizeOf(context).width >= 700)
@@ -628,7 +620,7 @@ class ProjectsTab extends StatelessWidget {
               dense: true,
               leading: const CircleAvatar(child: Icon(Icons.home_outlined)),
               title: Text(store.projectLabel(project)),
-              subtitle: Text('${store.roomsFor(project.id).length} rooms'),
+              subtitle: ProjectRoomSummary(rooms: store.roomsFor(project.id)),
               trailing: ProjectManagementButton(store: store, project: project),
               onTap: () => Navigator.push(
                 context,
@@ -1354,6 +1346,7 @@ class SettingsTab extends StatelessWidget {
         ArchiveCleanupSettingsCard(store: store),
         FeedbackCard(drafts: LocalFeedbackDrafts(store.records)),
         AppAppearanceSettingsCard(store: store),
+        const AppBrandAboutCard(),
         Text('Save and restore', style: Theme.of(context).textTheme.titleLarge),
         const Text(
           kIsWeb

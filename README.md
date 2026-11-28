@@ -1,5 +1,22 @@
 # RenoImagineAI
 
+Approved named-brand update, **28 November 2026**: the full-colour icon includes
+RenoImagineAI and PHOTO-TO-DESIGN. The title banner uses that complete image,
+fitted without cropping, plus readable name/descriptor. Opening and About show
+both taglines; find About through Settings or Help. Header size stays 44px (36px
+narrow), with no taller toolbar or artificial opening delay.
+
+Saved projects now include up to three newest room names beneath the room count,
+with +N more where needed. Long names truncate; deleted rooms do not appear.
+Photos, API connections, project formats and installed identity remain intact.
+
+Current Chrome source **`98453e610d`** uses the same http://localhost:7357/.
+The full suite passes **501 tests**, followed by **30 final focused UI/capture
+checks**. Seven refreshed Help recordings fully decode; the current Samsung
+draft includes the named icon and larger welcome signature. Static analysis,
+Android Kotlin/resource compilation and release web build pass. The served
+banner PNG matches the canonical artwork. No APK is built.
+
 Current visual direction, **28 November 2026**: **Eucalyptus & stone** replaces
 the bright mint trial. Icon 06/wordmark use muted eucalyptus on forest green;
 the app uses warm stone backgrounds and restrained green controls. The confirmed
@@ -11,8 +28,8 @@ not a separate five-style category. It is available for homes anywhere and does
 not select a country/climate automatically. Optional Australian-property controls
 remain collapsed for users who need them, and previously saved settings/styles
 stay readable. Room-design palettes, projects, photos and provider keys are retained.
-Chrome source **`366507ba86`** serves this batch at http://localhost:7357/.
-All **500 tests pass**; static analysis, Android Kotlin/resource compilation and
+The prior palette batch used Chrome source **`366507ba86`** at the same address.
+All **500 tests passed**; static analysis, Android Kotlin/resource compilation and
 release web build pass. All seven Help clips/posters and the Samsung sample
 listing/demo pack are refreshed. No APK was requested or built.
 

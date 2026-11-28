@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:math' as math;
+
 import 'app_brand.dart';
 
 // Vector interpretation of the owner's 06 camera-and-house reference.
@@ -30,16 +32,19 @@ const _roof = <List<double>>[
   [1, 54, 48],
   [1, 74, 66],
 ];
-const _walls = <List<double>>[
-  [0, 38, 63],
-  [1, 38, 79],
-  [1, 70, 79],
-  [1, 70, 63],
-];
-const _flash = <List<double>>[
-  [0, 26, 55],
-  [1, 26, 49],
-  [1, 32, 49],
+const _corners = <List<double>>[
+  [0, 27, 56],
+  [1, 27, 50],
+  [1, 34, 50],
+  [0, 74, 50],
+  [1, 81, 50],
+  [1, 81, 56],
+  [0, 27, 73],
+  [1, 27, 80],
+  [1, 34, 80],
+  [0, 74, 80],
+  [1, 81, 80],
+  [1, 81, 73],
 ];
 const _windows = <List<double>>[
   [0, 49, 64],
@@ -76,14 +81,14 @@ String appBrandSvg() =>
     '<title>$appName</title><rect width="108" height="108" fill="#${brandRgbHex(brandForestArgb)}"/>'
     '<g transform="translate(54 54) scale(.84) translate(-54 -54)" stroke-linecap="round" stroke-linejoin="round">'
     '<path d="${_svgPath(_camera)}" fill="none" stroke="#F8FCFA" stroke-width="3.2"/>'
-    '<path d="${_svgPath(_roof)} ${_svgPath(_walls)} ${_svgPath(_flash)}" fill="none" stroke="#${brandRgbHex(brandEucalyptusArgb)}" stroke-width="2.8"/>'
+    '<path d="${_svgPath(_roof)} ${_svgPath(_corners)}" fill="none" stroke="#${brandRgbHex(brandEucalyptusArgb)}" stroke-width="2.8"/>'
     '<path d="${_svgPath(_windows)}" fill="#F8FCFA"/></g></svg>';
 
 String appBrandAndroidVector() =>
     '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">'
     '<group android:pivotX="54" android:pivotY="54" android:scaleX="0.84" android:scaleY="0.84">'
     '<path android:fillColor="@android:color/transparent" android:strokeColor="#F8FCFA" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${_svgPath(_camera)}"/>'
-    '<path android:fillColor="@android:color/transparent" android:strokeColor="#${brandRgbHex(brandEucalyptusArgb)}" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${_svgPath(_roof)} ${_svgPath(_walls)} ${_svgPath(_flash)}"/>'
+    '<path android:fillColor="@android:color/transparent" android:strokeColor="#${brandRgbHex(brandEucalyptusArgb)}" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${_svgPath(_roof)} ${_svgPath(_corners)}"/>'
     '<path android:fillColor="#F8FCFA" android:pathData="${_svgPath(_windows)}"/></group></vector>';
 
 class AppBrandMark extends StatelessWidget {
@@ -100,20 +105,22 @@ class AppBrandMark extends StatelessWidget {
   );
 }
 
+const appBrandNameSpan = TextSpan(
+  children: [
+    TextSpan(text: 'Reno'),
+    TextSpan(
+      text: 'Imagine',
+      style: TextStyle(color: brandEucalyptus),
+    ),
+    TextSpan(text: 'AI'),
+  ],
+);
+
 class AppBrandWordmark extends StatelessWidget {
   const AppBrandWordmark({super.key});
   @override
   Widget build(BuildContext context) => const Text.rich(
-    TextSpan(
-      children: [
-        TextSpan(text: 'Reno'),
-        TextSpan(
-          text: 'Imagine',
-          style: TextStyle(color: brandEucalyptus),
-        ),
-        TextSpan(text: 'AI'),
-      ],
-    ),
+    appBrandNameSpan,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
   );
@@ -167,8 +174,7 @@ class AppBrandMarkPainter extends CustomPainter {
       ..color = brandEucalyptus
       ..strokeWidth = 2.8;
     canvas.drawPath(_path(_roof), line);
-    canvas.drawPath(_path(_walls), line);
-    canvas.drawPath(_path(_flash), line);
+    canvas.drawPath(_path(_corners), line);
     final windowPaint = Paint()..color = brandWhite;
     if (size.width < 40) {
       canvas.drawRect(const Rect.fromLTWH(49, 64, 10, 10), windowPaint);
@@ -181,3 +187,116 @@ class AppBrandMarkPainter extends CustomPainter {
   @override
   bool shouldRepaint(AppBrandMarkPainter old) => old.rounded != rounded;
 }
+
+/// Tight symbol bounds for larger branding, using the same paths as the header.
+class AppBrandGlyphPainter extends CustomPainter {
+  const AppBrandGlyphPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = math.min(size.width / 76, size.height / 66);
+    canvas.save();
+    canvas.translate(size.width / 2 - 54 * scale, size.height / 2 - 58 * scale);
+    canvas.scale(scale);
+    const source = AppBrandMarkPainter();
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = brandWhite;
+    canvas.drawPath(source._path(_camera), line);
+    line
+      ..color = brandEucalyptus
+      ..strokeWidth = 2.8;
+    canvas.drawPath(source._path(_roof), line);
+    canvas.drawPath(source._path(_corners), line);
+    canvas.drawPath(source._path(_windows), Paint()..color = brandWhite);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(AppBrandGlyphPainter old) => false;
+}
+
+/// Named artwork shared by launcher, title-banner image and marketing exports.
+class AppNamedIconPainter extends CustomPainter {
+  final bool rounded, background;
+  final double contentScale;
+  final String? fontFamily;
+  const AppNamedIconPainter({
+    this.rounded = false,
+    this.background = true,
+    this.contentScale = 1,
+    this.fontFamily,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 512, size.height / 512);
+    if (background) {
+      final fill = Paint()..color = brandForest;
+      const bounds = Rect.fromLTWH(0, 0, 512, 512);
+      if (rounded) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(bounds, const Radius.circular(96)),
+          fill,
+        );
+      } else {
+        canvas.drawRect(bounds, fill);
+      }
+    }
+    canvas.translate(256, 256);
+    canvas.scale(contentScale);
+    canvas.translate(-256, -256);
+    canvas.save();
+    canvas.translate(256 - 76 * 4.1 / 2, 170 - 66 * 4.1 / 2);
+    const AppBrandGlyphPainter().paint(canvas, const Size(76 * 4.1, 66 * 4.1));
+    canvas.restore();
+    void label(
+      InlineSpan span,
+      double y,
+      double size, {
+      double tracking = 0,
+      FontWeight weight = FontWeight.normal,
+    }) {
+      final text = TextPainter(
+        text: TextSpan(
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: size,
+            color: brandWhite,
+            letterSpacing: tracking,
+            fontWeight: weight,
+          ),
+          children: [span],
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 512);
+      text.paint(canvas, Offset((512 - text.width) / 2, y));
+      text.dispose();
+    }
+
+    label(appBrandNameSpan, 326, 49, weight: FontWeight.w600);
+    label(const TextSpan(text: appDescriptor), 403, 17, tracking: 3.5);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(AppNamedIconPainter old) =>
+      old.rounded != rounded ||
+      old.background != background ||
+      old.contentScale != contentScale ||
+      old.fontFamily != fontFamily;
+}
+
+String appNamedBrandSvg() =>
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
+    '<title>$appName $appDescriptor</title><rect width="512" height="512" fill="#${brandRgbHex(brandForestArgb)}"/>'
+    '<g transform="translate(34.6 -67.8) scale(4.1)" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="${_svgPath(_camera)}" fill="none" stroke="#F8FCFA" stroke-width="3.2"/>'
+    '<path d="${_svgPath(_roof)} ${_svgPath(_corners)}" fill="none" stroke="#${brandRgbHex(brandEucalyptusArgb)}" stroke-width="2.8"/>'
+    '<path d="${_svgPath(_windows)}" fill="#F8FCFA"/></g>'
+    '<g font-family="Roboto,Arial,sans-serif" text-anchor="middle" fill="#F8FCFA">'
+    '<text x="256" y="372" font-size="49" font-weight="600">Reno<tspan fill="#${brandRgbHex(brandEucalyptusArgb)}">Imagine</tspan>AI</text>'
+    '<text x="256" y="420" font-size="17" letter-spacing="3.5">$appDescriptor</text></g></svg>';

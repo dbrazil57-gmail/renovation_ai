@@ -300,6 +300,10 @@ void main() {
   testWidgets(
     'startup displays progress before storage opens and then retains existing projects',
     (tester) async {
+      tester.view.physicalSize = const Size(780, 390);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final pending = Completer<RenovisionStore>();
       final fixture = RenovisionStore(
         records: MemoryBox(),
@@ -312,6 +316,7 @@ void main() {
       await tester.pump();
       expect(find.text('Opening your projects…'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(tester.takeException(), isNull);
       pending.complete(fixture);
       await tester.pumpAndSettle();
       expect(find.byType(AppShell), findsOneWidget);
