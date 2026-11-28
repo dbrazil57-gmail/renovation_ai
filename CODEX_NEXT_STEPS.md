@@ -1,5 +1,17 @@
 # RenoImagineAI next steps
 
+## Samsung account follow-up - 29 November 2026
+
+- [x] Owner reports a personal Developer account is created. Recheck official
+  seller/IAP requirements and inspect the actual client/native implementation;
+  add [account-to-release steps](docs/GOOGLE_PLAY_RELEASE.md#personal-account-to-samsung-release---29-november-2026)
+  and app/portal matching requirements to the existing release guide.
+- [ ] Owner confirm Seller Portal registration/status and obtain Samsung's answer
+  on Australian individual/sole-trader eligibility and verification documents.
+- [ ] After eligibility, agree production package/signing, trial/product terms,
+  obtain the official SDK, register app/product IDs, and implement/test real IAP
+  plus HTTPS access verification. No account access, purchase or deployment here.
+
 ## Rounded symbol-only About thumbnail - 29 November 2026
 
 - [x] Fix the shared Help/Settings About card: rounded forest tile, inset

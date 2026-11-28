@@ -1,5 +1,66 @@
 # RenoImagineAI - store release guide
 
+## Personal account to Samsung release - 29 November 2026
+
+Owner reports creating a personal Samsung Developer account. Seller Portal
+registration and commercial approval are still unconfirmed; do not treat the
+Developer profile as publishing approval. No account was accessed or changed here.
+Rechecked the official preparation/IAP pages and the public corporate/private
+Seller Guide source on 29 November; local source copies are in ignored output.
+
+Owner steps:
+
+1. Sign into [Seller Portal](https://seller.samsungapps.com/) using the same
+   Samsung login and complete its separate registration if necessary. Verify
+   Australia in the Samsung account before registration; Seller Portal country
+   cannot subsequently be changed there. Legal name/financial records must match.
+2. Request commercial seller status through the main-page button or Profile >
+   Seller Status. This is required even for free Android apps. The detailed
+   Android guide routes personal accounts through **Corporate Commercial Seller**
+   and normally requires D-U-N-S verification. The label does not establish
+   whether an Australian individual without an incorporated company is accepted.
+3. Before paying for verification or changing legal structure, use Seller Portal
+   Help > Contact us > Contact us at the Customer Center and ask: "I am an
+   Australian individual developer. Can I publish and sell an Android app under
+   my legal name, without an incorporated company? Can I apply as a sole trader,
+   and which business/ABN and D-U-N-S documents do you require?"
+   A sole-trader/no-D-U-N-S exception is not confirmed. The general preparation
+   page suggests contacting support about alternative documents; the detailed
+   Android guide's normal route still requires D-U-N-S.
+4. After Samsung confirms the correct route, complete identity/business and
+   payout verification. The guide lists bank account or PayPal; account holder
+   and country must match the applicable verified seller records. Enter financial
+   and identity documents only in Samsung's portal. RenoImagineAI is an app brand,
+   not a substitute for the publisher's verified legal name.
+
+The preparation page allows explaining use of a public-domain email such as
+Gmail; buying a custom email domain is not automatically required. Samsung says
+seller/contact details, support email and privacy-policy URL are displayed in
+the store. An encrypted hidden address cannot satisfy a public support listing.
+Choose an appropriate dedicated contact before public submission.
+[Official preparation/contact instructions](https://developer.samsung.com/galaxy-store/prepare.html),
+[corporate Android guide](https://seller.samsungapps.com/getSellerGuide.as#/0301010000).
+
+App/portal alignment after eligibility is established:
+
+| Item | Current repository / required next step |
+| --- | --- |
+| Display name | RenoImagineAI; use the same approved name in listing and binary. |
+| Android identity | Current private package is com.example.renovision_ai. Agree the final Galaxy Store package and signing approach before uploading a production binary; preserve private installations/data. Samsung recommends a separate package from other stores. |
+| Store app record | Owner supplies the portal Content ID/app record after creation; map it to the agreed package. |
+| Purchase products | Agree trial limits and Standard price/one-off or renewal terms. Register products, then use their exact item IDs in native IAP, the access service and RENOVISION_SAMSUNG_STANDARD_PRODUCT. No real products exist yet. |
+| Official SDK | Obtain the Samsung IAP SDK/integration package through the owner's Samsung login; no login credentials are needed in chat. Implement the missing native adapter and billing permission, then register/test the app/products. |
+| Access service | Host HTTPS receipt/subscription verification, original trial eligibility, one-device/recovery ledger and signed leases; configure public URL/public verification keys in licensed builds. Private signing/API credentials stay on the server. |
+| Listing/review | Confirm support/privacy URLs, final store artwork/copy and reviewer access; test checkout/cancel/restore/refund/expiry without losing project export. |
+
+The client interfaces in lib/app_access.dart and lib/samsung_access.dart exist,
+but the official native SDK and hosted authority do not. Creating an account
+does not connect billing automatically, and there is no single Samsung key that
+finishes the integration. BYO OpenAI/Gemini keys remain separate: AI can continue
+connecting directly to its provider; the access service manages app entitlement.
+[Samsung IAP registration/integration](https://developer.samsung.com/iap/programming-guide/integrate-iap-helper-into-your-app.html),
+[purchase verification](https://developer.samsung.com/iap/programming-guide/samsung-iap-server-api.html).
+
 Private test package **1.0.21+22** (28 November) includes the current approved
 branding and app changes. It retains the existing development signing/app ID for
 safe updates and has no software expiry. It is a phone-test APK, not the final
