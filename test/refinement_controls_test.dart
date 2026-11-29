@@ -37,6 +37,21 @@ Future<void> settlePaint(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> showPaintControl(WidgetTester tester, Finder target) async {
+  final scrollable = find
+      .byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      )
+      .first;
+  if (target.evaluate().isEmpty) {
+    tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+    await tester.pump();
+    await tester.scrollUntilVisible(target, 100, scrollable: scrollable);
+  }
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final photo = img.encodePng(
     img.Image(width: 100, height: 70)..clear(img.ColorRgb8(180, 170, 150)),
@@ -93,7 +108,16 @@ void main() {
       await tapPatch(.25, 1);
       expect(saved!.surfaces.single.coverage, 1);
       expect(find.byKey(const ValueKey('surface-sensitivity')), findsNothing);
-      expect(find.byTooltip('Surface outline'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byTooltip('Surface outline'),
+        100,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
+      expect(find.byTooltip('Surface outline'), findsOneWidget);
       final addArea = find.byKey(const ValueKey('selection-mode-add'));
       await tester.scrollUntilVisible(
         addArea,
@@ -141,15 +165,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(advanced);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('Move / zoom'));
-      await tester.pumpAndSettle();
+      await showPaintControl(tester, find.byTooltip('Move / zoom'));
       await tester.tap(find.byTooltip('Move / zoom'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(advanced);
-      await tester.pumpAndSettle();
+      await showPaintControl(tester, advanced);
       await tester.tap(advanced);
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Move / zoom'), findsNothing);
+      await showPaintControl(tester, find.byTooltip('Tap to select surface'));
+      expect(find.byTooltip('Move / zoom'), findsOneWidget);
+      await tester.tap(find.byTooltip('Tap to select surface'));
+      await tester.pumpAndSettle();
       expect(
         tester
             .widget<GestureDetector>(find.byKey(const ValueKey('paint-canvas')))
@@ -176,6 +201,98 @@ void main() {
       await tester.ensureVisible(addArea);
       expect(tester.widget<ChoiceChip>(addArea).selected, isTrue);
       expect(saved!.surfaces.single.marks, hasLength(4));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Remove with Outline excludes only the traced area and retains the approved geometry',
+    (tester) async {
+      final initial = LocalPaintRecipe(
+        width: 100,
+        height: 70,
+        surfaces: [
+          PaintSurface(
+            name: 'Tiles',
+            finish: LocalFinish.rectangleTiles,
+            fitTilePlane: true,
+            marks: [
+              PaintMark(PaintMarkKind.polygon, const [
+                PaintPoint(.1, .1),
+                PaintPoint(.9, .1),
+                PaintPoint(.9, .9),
+                PaintPoint(.1, .9),
+              ]),
+            ],
+          ),
+        ],
+      );
+      LocalPaintRecipe? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LocalPaintScreen(
+            source: photo,
+            before: photo,
+            initial: initial,
+            saveDraft: (value) async {
+              saved = value;
+            },
+            saveVersion: (_, _) async {},
+          ),
+        ),
+      );
+      await ready(
+        tester,
+        () => find.byKey(const ValueKey('paint-canvas')).evaluate().isNotEmpty,
+      );
+      await settlePaint(tester);
+      expect(find.byTooltip('Surface outline'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('selection-mode-remove')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Surface outline'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Surface outline'));
+      await tester.pumpAndSettle();
+      final bounds = tester.getRect(find.byKey(const ValueKey('paint-canvas')));
+      for (final point in [
+        const Offset(.6, .2),
+        const Offset(.8, .2),
+        const Offset(.8, .8),
+        const Offset(.6, .8),
+      ]) {
+        await tester.tapAt(
+          bounds.topLeft +
+              Offset(bounds.width * point.dx, bounds.height * point.dy),
+        );
+        await tester.pump();
+      }
+      await tester.ensureVisible(find.text('Remove outlined area'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove outlined area'));
+      await ready(tester, () => saved?.surfaces.single.marks.length == 2);
+      await settlePaint(tester);
+      final surface = saved!.surfaces.single;
+      expect(surface.fitTilePlane, isTrue);
+      expect(
+        surface.marks.first.toMap(),
+        initial.surfaces.single.marks.first.toMap(),
+      );
+      expect(surface.marks.last.kind, PaintMarkKind.erase);
+      expect(surface.marks.last.region!.contains(70, 35), isTrue);
+      expect(surface.marks.last.region!.contains(20, 35), isFalse);
+      final rendered = img.decodePng(
+        renderLocalPaint(PaintRenderInput(photo, saved!)).bytes,
+      )!;
+      final original = img.decodePng(photo)!;
+      expect(rendered.getPixel(70, 35).r, original.getPixel(70, 35).r);
+      expect(rendered.getPixel(20, 35).r, isNot(original.getPixel(20, 35).r));
+      expect(LocalPaintRecipe.fromMap(saved!.toMap()).toMap(), saved!.toMap());
+      await tester.tap(find.byTooltip('Undo paint'));
+      await settlePaint(tester);
+      expect(saved!.toMap(), initial.toMap());
+      await tester.tap(find.byTooltip('Redo paint'));
+      await settlePaint(tester);
+      expect(saved!.surfaces.single.marks, hasLength(2));
       expect(tester.takeException(), isNull);
     },
   );
@@ -664,10 +781,6 @@ void main() {
       await settlePaint(tester);
       await tester.tap(find.text('1 Select area'));
       await settlePaint(tester);
-      await tester.ensureVisible(find.text('Advanced selection tools'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced selection tools'));
-      await tester.pumpAndSettle();
       final outline = find.text('Outline full splashback');
       if (outline.evaluate().isEmpty) {
         await tester.scrollUntilVisible(

@@ -22,6 +22,7 @@ import 'package:renovision_ai/live_design_screen.dart';
 import 'package:renovision_ai/focus_workspace.dart';
 import 'package:renovision_ai/editors.dart';
 import 'package:renovision_ai/local_paint_screen.dart';
+import 'package:renovision_ai/context_help.dart';
 
 import '../test/support/memory_box.dart';
 import '../test/project_documents_test.dart' show DocumentFiles;
@@ -203,11 +204,16 @@ class AppRecording {
   }
 
   Future<void> quiet() async {
-    for (var i = 0; i < 15; i++) {
+    for (var i = 0; i < 300; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 12)),
       );
+      if (i >= 14 &&
+          find.byType(LinearProgressIndicator).evaluate().isEmpty &&
+          find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+        break;
+      }
     }
   }
 
@@ -238,6 +244,16 @@ class AppRecording {
       return;
     }
     if (target.evaluate().isEmpty) {
+      final scrollable = find
+          .byWidgetPredicate(
+            (w) =>
+                w is Scrollable &&
+                w.axisDirection == AxisDirection.down &&
+                w.restorationId != 'editable',
+          )
+          .first;
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pump();
       await tester.scrollUntilVisible(
         target,
         180,
@@ -734,7 +750,7 @@ void main() {
     );
     await recording.tap(
       find.text('Advanced selection tools'),
-      'Open Advanced only for a difficult edge or patterned surface.',
+      'Advanced contains boundary sensitivity and Grow. Other tools stay visible.',
     );
     final sensitivity = find.byKey(const ValueKey('surface-sensitivity'));
     await recording.bring(sensitivity);
@@ -759,23 +775,27 @@ void main() {
       'Undo at the top reverses growth or any other recent edit.',
     );
     await recording.tap(
-      find.text('Clear surface selection'),
-      'For a manual example, clear the selection first.',
+      find.byKey(const ValueKey('selection-mode-remove')),
+      'For an exact exclusion, choose − Remove before drawing an outline.',
     );
     await recording.tap(
       find.byTooltip('Surface outline'),
-      'Outline is useful when patterned surfaces confuse tap-selection.',
+      'Outline follows the points you place, independent of similar colours.',
     );
     for (final (x, y) in [(.53, .14), (.68, .14), (.68, .38), (.53, .38)]) {
       await imageTap(
         x,
         y,
-        'Tap points around the desired edge; the polygon fills between them.',
+        'Tap around only the part to exclude. The rest stays selected.',
       );
     }
     await recording.tap(
-      find.text('Finish outline'),
-      'Finish outline ends this shape and stays in Select.',
+      find.text('Remove outlined area'),
+      'Apply the outlined exclusion without clearing the rest of the surface.',
+    );
+    await recording.tap(
+      find.byTooltip('Undo paint'),
+      'Undo restores the excluded patch.',
     );
     await recording.tap(
       find.byTooltip('Paint brush'),
@@ -807,7 +827,17 @@ void main() {
     await recording.frame(1400);
     await recording.tap(
       find.text('Advanced selection tools'),
-      'Close Advanced to return to normal tap-selection. Your selection stays.',
+      'Close Advanced; the tool row stays available and your selection is kept.',
+    );
+    await recording.tap(
+      find.byWidgetPredicate(
+        (w) => w is HelpIcon && w.title == 'Colours & tiles',
+      ),
+      'The information panel groups short instructions under clear headings.',
+    );
+    await recording.tap(
+      find.text('Close'),
+      'Return to the same surface and continue editing.',
     );
     await recording.tap(
       find.text('2 Finish'),

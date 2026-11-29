@@ -456,10 +456,15 @@ void main() {
       tester,
       () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
     );
-    await tester.ensureVisible(find.text('Advanced selection tools'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Advanced selection tools'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Surface outline'),
+      100,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     await tester.ensureVisible(find.byTooltip('Surface outline'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Surface outline'));
@@ -1168,7 +1173,7 @@ void main() {
         () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
       );
       await tester.scrollUntilVisible(
-        find.text('Advanced selection tools'),
+        find.byTooltip('Paint brush'),
         100,
         scrollable: find
             .byWidgetPredicate(
@@ -1176,10 +1181,6 @@ void main() {
             )
             .first,
       );
-      await tester.ensureVisible(find.text('Advanced selection tools'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced selection tools'));
-      await tester.pumpAndSettle();
       for (final tool in ['Paint brush', 'Erase selection', 'Move / zoom']) {
         await tester.ensureVisible(find.byTooltip(tool));
         await tester.pump();
@@ -1192,8 +1193,13 @@ void main() {
         -100,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('2 Finish'));
       await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.text('2 Finish')).style?.fontWeight,
+        FontWeight.bold,
+      );
       expect(tester.takeException(), isNull);
       if (const bool.fromEnvironment('PAINT_REVIEW')) {
         await tester.runAsync(() async {

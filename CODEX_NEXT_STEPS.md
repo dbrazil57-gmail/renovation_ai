@@ -1,6 +1,6 @@
 # RenoImagineAI next steps
 
-## Free limits, simple selection and advanced video - 29 November 2026
+## Free limits, restored tools and bounded selection - 29 November 2026
 
 - [x] Grey out Create project at the active project limit, with a readable reason.
   Check quotas before naming a project/room or opening a native picker. Grey out
@@ -11,18 +11,26 @@
 - [x] Replace the Add area switch with Select / + Add / − Remove. Tapping Remove
   subtracts a region from the selection; Add puts it back. Preserve outlines,
   tile perspective, original pixels, saved drafts and Undo/Redo.
-- [x] Keep normal controls small. Hide labelled fallback tools under Advanced;
-  remove directional arrows and duplicate history buttons. Closing Advanced
-  returns to the chosen tap mode without clearing the selected area.
-- [x] Add Help > Selecting difficult surfaces (46.2s) showing real tap/add/remove,
-  sensitivity, Grow, Undo, Outline and Brush/Erase. Refresh basic paint (28.7s).
+- [x] Restore the compact visible tool row beside Select / + Add / − Remove.
+  Keep only boundary sensitivity and Grow under Advanced; closing it keeps the
+  active tool. Directional arrows and duplicate history buttons stay removed.
+- [x] Tighten automatic edges with sustained contours, short-gap closure and
+  photo-noise filtering. Pass weak/broken frame and real kitchen/bedroom checks.
+  Similar surfaces without a visible border can still merge.
+- [x] Add exact − Remove / Outline exclusions independent of colour matching.
+  Preserve the rest of the selection, tile perspective, saved drafts and Undo.
+- [x] Make information readable with smaller paragraphs and short headings.
+- [x] Refresh Help > Selecting difficult surfaces (51s) showing real tap/add/remove,
+  sensitivity, Grow, Undo, exact Outline removal and Brush/Erase. Refresh basic paint (28.7s).
   Validate both H.264 MP4s through full decode. Only disposable sample data is used.
-- [x] Pass 91 focused checks for paint/selection, Free/Standard gates, camera/
-  photo paths and help controls; static analysis is clean. Chrome release source
-  847b1544f5 and video byte-range playback are HTTP-verified at localhost:7357.
+- [x] Earlier 91 checks covered Free/Standard gates, camera/photo paths and help.
+  Pass all 53 affected paint/selection/help/playback checks plus both refreshed recording
+  flows; static analysis is clean. Chrome release source 02fddc29de and video
+  byte-range playback are HTTP-verified at localhost:7357.
   No owner data reset, real AI charge, checkout or APK build.
 - [ ] Owner Chrome acceptance: refresh the existing address; test Free quotas,
-  Select/Add/Remove and both Help videos. New APK remains explicitly on request.
+  Select/Add/Remove, exact outlined exclusions, readable information and both
+  Help videos. New APK remains explicitly on request.
 
 ## Select / Finish workflow and shaped growth - 29 November 2026
 

@@ -15,24 +15,37 @@
    − Remove excludes a tapped patch. Remove is unavailable before selection.
    Try Remove, toolbar Undo/Redo and Add-back; save/reopen the draft. Source pixels
    outside the selection and original bytes must stay intact. Tile perspective
-   and separate layer choices must remain. Tapping follows connected colours;
-   use Undo and the advanced fallbacks if the patch is broader than intended.
-4. Advanced selection tools starts closed. Open it only for sensitivity, Grow,
-   Outline or Brush/Erase. Tools have labels. Directional arrows and duplicate
-   inline history buttons are gone. Closing Advanced resumes the chosen tap mode
-   without clearing the mask. Finish is still a deliberate step, not automatic.
-5. Help > Sample walkthroughs > Selecting difficult surfaces: play the 46.2-second
+   and separate layer choices must remain. Tapping follows colours and visible
+   edges. Try a pale cupboard/door next to a similar wall: selection should stop
+   at its visible frame. Shading should not fragment a clear cupboard panel.
+4. The compact tool row is directly available in Select: tap, Outline, Brush,
+   Erase, Move/zoom and Show selection. Only boundary sensitivity and Grow live
+   in Advanced; closing Advanced keeps the active tool and selection. No extra
+   directional arrows or history controls. Finish remains a deliberate step.
+5. For a precise exclusion, choose − Remove, then Outline. Tap at least three
+   points around the door/cupboard and choose Remove outlined area. Only that
+   shape should be excluded, regardless of matching wall colours. Undo/Redo,
+   save/reopen and adding the patch back must work. Cancelling a pending outline
+   must not alter the saved mask. Similar colours without a visible edge may
+   still merge with automatic tapping; outline control is the exact fallback.
+6. Open the information icon: short headings and smaller paragraph text should
+   remain readable, selectable and scrollable on a phone or enlarged text.
+7. Help > Sample walkthroughs > Selecting difficult surfaces: play the 51-second
    recording with tap highlights and captions. It shows Add/Remove and add-back,
    then the useful fallbacks. Colours, tiles & final polish has a refreshed
    28.7-second basic recording. Test play/pause, seek/fullscreen and Read steps.
    These videos require no key, alter no projects and send nothing to AI.
 
 Verified paint/selection tests include bitmap subtraction over polygon/tile
-surfaces, saved recipe round trips, perspective, outside pixels, Undo/Redo and
-large-text phone/landscape layouts. Free gates cover reactive tier changes,
+surfaces, exact outlined exclusions, saved recipe round trips, perspective,
+outside pixels, Undo/Redo and large-text phone/landscape layouts. Edge regression
+tests cover faint cupboard borders, broken door frames, shaded authorised
+kitchen panels and the bedroom sample. All 53 affected checks (including help
+navigation/playback) and both recording
+flows pass. Earlier Free gates cover reactive tier changes,
 native-picker/camera/AI non-invocation, custom quotas and read-only allowance
 checks. Static analysis is clean; both MP4s pass codec/timestamps/full-decode
-validation. Chrome source **847b1544f5**. Existing APK is unchanged.
+validation. Chrome source **02fddc29de**. Existing APK is unchanged.
 
 ## Select / Finish workflow - 29 November 2026
 
@@ -43,8 +56,9 @@ validation. Chrome source **847b1544f5**. Existing APK is unchanged.
    automatic selection, adjust its amount and use toolbar Undo/Redo. Controls
    stay expanded. Growth can cross real
    edges: use added patches or erase for local corrections and inspect the result.
-3. Surface outline uses a polygon icon in Advanced. For tiles, Outline full
-   splashback/tiled surface is there too. Finishing four corners or cancelling an outline must
+3. Surface outline uses a polygon icon in the visible tool row. For tiles,
+   Outline full splashback/tiled surface is directly available in Select too.
+   Finishing four corners or cancelling an outline must
    leave Select open so more selection work is possible.
 4. Choose Finish explicitly. Boundary/growth tools are absent here. Drag/zoom
    the image without changing the surface selection. Choose a lighter/darker

@@ -36,7 +36,7 @@
       "width": 390,
       "height": 780,
       "mime": "video/mp4",
-      "bytes": 1076020
+      "bytes": 1089488
     },
     "library": {
       "id": "library",
@@ -68,11 +68,11 @@
     "selection": {
       "id": "selection",
       "file": "selection.mp4",
-      "durationMs": 46200,
+      "durationMs": 51000,
       "width": 390,
       "height": 780,
       "mime": "video/mp4",
-      "bytes": 1481200
+      "bytes": 1726919
     }
   }
 }

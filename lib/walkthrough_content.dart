@@ -291,7 +291,7 @@ const paintWalkthrough = AppWalkthrough(
     ),
     WalkthroughStep(
       'Try tile layouts or remove a surface',
-      'Tile layout & grout adjusts size, angle and grout. Choose material sample imports a texture. For difficult tile boundaries, Advanced selection tools in Select includes Outline full splashback. Blend with original (advanced) lets the old surface show through; choose a different colour for lighter/darker paint. Delete a selected surface or all surfaces; Undo at the top lasts for this editing session.',
+      'Tile layout & grout adjusts size, angle and grout. Choose material sample imports a texture. For difficult tile boundaries, Outline full splashback is directly available in Select. Advanced contains only boundary sensitivity and Grow. Blend with original (advanced) controls transparency. Delete a selected surface or all surfaces; toolbar Undo lasts for this session.',
       'Remove Wall 2 while keeping Wall 1. Original photos and saved versions stay unchanged.',
     ),
     WalkthroughStep(
@@ -320,12 +320,12 @@ const selectionWalkthrough = AppWalkthrough(
     ),
     WalkthroughStep(
       'Outline a patterned surface',
-      'Outline lets you tap around the edge manually when automatic selection cannot follow a surface. Finish outline closes that area. With tiles, Outline full splashback fills a reviewed four-corner area across tile and grout gaps.',
+      'Choose Select, Add or Remove, then Outline in the visible tool row. Tap around the exact boundary. Finish outline applies a selection; Remove outlined area excludes it without using colour matching. With tiles, Outline full splashback fills a four-corner area across grout gaps.',
       'Outline a splashback bounded by the worktop and cupboards. Use separate surfaces or erase for obstructing fittings.',
     ),
     WalkthroughStep(
       'Touch up only when needed',
-      'Add with brush manually includes a narrow strip. Erase removes a small part of the selection around a fitting or edge. Brush size changes the width. These are fallbacks when tapping Add or Remove cannot follow the edge. Close Advanced to return to the chosen tap mode.',
+      'Brush and Erase are directly available in the tool row for narrow manual corrections. Brush size changes the width. Use Tap select to return to tapping. Advanced contains boundary sensitivity and Grow; closing it keeps your current tool. Information uses short headed sections.',
       'Erase a small overlap on a cupboard edge, then choose Finish for the colour or tiles.',
       note: 'Selection edits are local and use no AI or credits. Saving a version preserves the source image.',
     ),

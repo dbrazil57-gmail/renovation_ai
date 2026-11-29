@@ -10,6 +10,51 @@ import 'package:renovision_ai/local_paint_screen.dart';
 import 'package:renovision_ai/wall_selection.dart';
 
 void main() {
+  for (final (name, frame, gap) in [
+    ('door with a broken frame', 174, true),
+    ('pale cupboard with a faint border', 182, false),
+  ]) {
+    test(
+      'tap respects the bounded $name instead of including its surrounding wall',
+      () {
+        final photo = img.Image(width: 300, height: 220, numChannels: 3);
+        for (final pixel in photo) {
+          var tone =
+              pixel.x > 90 && pixel.x < 210 && pixel.y > 25 && pixel.y < 200
+              ? 186
+              : 190;
+          if (((pixel.x == 90 || pixel.x == 210) &&
+                  pixel.y >= 25 &&
+                  pixel.y <= 200) ||
+              ((pixel.y == 25 || pixel.y == 200) &&
+                  pixel.x >= 90 &&
+                  pixel.x <= 210)) {
+            tone = frame;
+          }
+          if (gap && pixel.x == 90 && pixel.y >= 95 && pixel.y <= 103) {
+            tone = 190;
+          }
+          pixel
+            ..r = tone
+            ..g = tone
+            ..b = tone;
+        }
+        final result = selectWallRegion(
+          WallSelectionInput(img.encodePng(photo), const PaintPoint(.5, .5)),
+        );
+        expect(result.region.contains(150, 110), isTrue);
+        for (final point in [(20, 110), (280, 110), (150, 10), (150, 210)]) {
+          expect(
+            result.region.contains(point.$1, point.$2),
+            isFalse,
+            reason: '$name leaked beyond its frame',
+          );
+        }
+        expect(result.pixels, lessThan(300 * 220 ~/ 2));
+      },
+    );
+  }
+
   test('rounded growth follows irregular masks, clips edges and preserves the source', () {
     const width = 12, height = 10;
     const points = [(0, 0), (4, 2), (4, 3), (4, 4), (5, 4), (6, 4), (11, 9)];
@@ -95,6 +140,41 @@ void main() {
       ..a = 255;
   }
   final bytes = img.encodePng(image);
+  test('kitchen cupboard selection stops at the door panel and excludes adjacent wall and cupboards', () async {
+    final photo = (await rootBundle.load('assets/demo/before.jpg')).buffer
+        .asUint8List();
+    final selected = selectWallRegion(
+      WallSelectionInput(photo, const PaintPoint(.48, .25)),
+    );
+    bool at(double x, double y) => selected.region.contains(
+      (x * (selected.region.width - 1)).round(),
+      (y * (selected.region.height - 1)).round(),
+    );
+    for (final point in [
+      const PaintPoint(.48, .25),
+      const PaintPoint(.46, .21),
+      const PaintPoint(.5, .3),
+    ]) {
+      expect(
+        at(point.x, point.y),
+        isTrue,
+        reason:
+            'Include cupboard at ${point.x},${point.y}; ${selected.pixels} selected pixels',
+      );
+    }
+    for (final point in [
+      const PaintPoint(.48, .1),
+      const PaintPoint(.43, .25),
+      const PaintPoint(.59, .25),
+      const PaintPoint(.35, .25),
+    ]) {
+      expect(
+        at(point.x, point.y),
+        isFalse,
+        reason: 'Exclude surrounding walls, windows and adjacent cupboards',
+      );
+    }
+  });
   test('sample wall selection excludes the bed, artwork and window, with compact high-resolution persistence', () async {
     final sample = (await rootBundle.load(
       'assets/inspiration/white-oak-bedroom.png',
@@ -324,6 +404,15 @@ void main() {
       );
       expect(saved!.surfaces.single.marks.single.kind, PaintMarkKind.region);
       final selection = saved!.surfaces.single.marks.single.region!.bits;
+      await tester.scrollUntilVisible(
+        find.text('Advanced selection tools'),
+        100,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
       await tester.ensureVisible(find.text('Advanced selection tools'));
       await quiet(tester);
       await tester.tap(find.text('Advanced selection tools'));

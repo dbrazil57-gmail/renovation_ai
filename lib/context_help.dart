@@ -3,10 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'walkthrough_screen.dart';
 import 'feedback_widgets.dart';
 
+class HelpSection {
+  final String heading, text;
+  const HelpSection(this.heading, this.text);
+}
+
 Future<void> showContextHelp(
   BuildContext context, {
   required String title,
   required String message,
+  List<HelpSection> sections = const [],
 }) {
   Tooltip.dismissAllToolTips();
   final feedback = FeedbackScope.maybeOf(context);
@@ -15,7 +21,41 @@ Future<void> showContextHelp(
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
       scrollable: true,
-      content: SelectableText(message),
+      titleTextStyle: Theme.of(dialogContext).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.bold),
+      content: SizedBox(
+        width: 560,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (sections.isEmpty)
+              for (final paragraph in message.split(RegExp(r'\n\s*\n')))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SelectableText(
+                    paragraph,
+                    style: Theme.of(dialogContext).textTheme.bodySmall
+                        ?.copyWith(fontSize: 13, height: 1.45),
+                  ),
+                ),
+            for (final section in sections) ...[
+              Text(
+                section.heading,
+                style: Theme.of(dialogContext).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              SelectableText(
+                section.text,
+                style: Theme.of(dialogContext).textTheme.bodySmall
+                    ?.copyWith(fontSize: 13, height: 1.45),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ],
+        ),
+      ),
       actions: [
         if (feedback != null)
           TextButton.icon(
@@ -47,7 +87,13 @@ Future<void> showContextHelp(
 class HelpIcon extends StatelessWidget {
   final String title;
   final String message;
-  const HelpIcon({super.key, required this.title, required this.message});
+  final List<HelpSection> sections;
+  const HelpIcon({
+    super.key,
+    required this.title,
+    required this.message,
+    this.sections = const [],
+  });
   @override
   Widget build(BuildContext context) => Tooltip(
     message: message,
@@ -61,8 +107,12 @@ class HelpIcon extends StatelessWidget {
       label: '$title information',
       child: IconButton(
         icon: const Icon(Icons.info_outline, size: 21),
-        onPressed: () =>
-            showContextHelp(context, title: title, message: message),
+        onPressed: () => showContextHelp(
+          context,
+          title: title,
+          message: message,
+          sections: sections,
+        ),
       ),
     ),
   );

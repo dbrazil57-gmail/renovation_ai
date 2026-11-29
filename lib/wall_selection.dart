@@ -18,6 +18,65 @@ class WallSelectionResult {
   WallSelectionResult(this.region, this.pixels);
 }
 
+class WallOutlineInput {
+  final int width, height;
+  final List<PaintPoint> points;
+  final double sensitivity;
+  WallOutlineInput(
+    this.width,
+    this.height,
+    Iterable<PaintPoint> points, {
+    this.sensitivity = 28,
+  }) : points = List.unmodifiable(points);
+}
+
+/// A manual contour is exact selection guidance, independent of colour flood.
+PaintRegion outlineWallRegion(WallOutlineInput input) {
+  if (input.width < 1 ||
+      input.height < 1 ||
+      input.width * input.height > 24000000 ||
+      input.points.length < 3 ||
+      input.points.length > 64 ||
+      input.points.any(
+        (p) =>
+            !p.x.isFinite ||
+            !p.y.isFinite ||
+            p.x < 0 ||
+            p.x > 1 ||
+            p.y < 0 ||
+            p.y > 1,
+      )) {
+    throw const FormatException(
+      'Outline at least three points inside the image.',
+    );
+  }
+  final scale = math.min(1.0, 1000 / math.max(input.width, input.height));
+  final width = math.max(1, (input.width * scale).round()),
+      height = math.max(1, (input.height * scale).round());
+  final mask = img.Image(width: width, height: height, numChannels: 1);
+  img.fillPolygon(
+    mask,
+    vertices: [
+      for (final p in input.points)
+        img.Point((p.x * (width - 1)).round(), (p.y * (height - 1)).round()),
+    ],
+    color: img.ColorRgb8(255, 255, 255),
+    blend: img.BlendMode.direct,
+  );
+  final bits = Uint8List((width * height + 7) ~/ 8);
+  for (final pixel in mask) {
+    if (pixel.r == 0) continue;
+    final index = pixel.y * width + pixel.x;
+    bits[index >> 3] |= 1 << (index & 7);
+  }
+  return PaintRegion(
+    width: width,
+    height: height,
+    bits: bits,
+    sensitivity: input.sensitivity,
+  );
+}
+
 class WallSelectionGrowthInput {
   final PaintRegion region;
   final int pixels;
@@ -195,20 +254,127 @@ WallSelectionResult selectWallRegion(WallSelectionInput input) {
   final sx = (input.seed.x * (width - 1)).round(),
       sy = (input.seed.y * (height - 1)).round();
   final seed = sy * width + sx;
-  // A dilated edge barrier closes small gaps in seams and thin picture frames.
-  // Seed-colour matching alone can leak into similarly coloured bedding/trim.
-  final barrier = Uint8List(length);
+  // Examine both fine and softer edges. Colour similarity alone cannot keep
+  // pale doors/cupboards separate from a similarly coloured surrounding wall.
+  final softened = img.gaussianBlur(image, radius: 1);
+  final edgeLight = Float32List(length),
+      edgeRed = Float32List(length),
+      edgeBlue = Float32List(length);
+  final noiseHistogram = Uint32List(64);
+  for (final p in softened) {
+    final i = p.y * width + p.x;
+    edgeLight[i] = .2126 * p.r + .7152 * p.g + .0722 * p.b;
+    edgeRed[i] = p.r - edgeLight[i];
+    edgeBlue[i] = p.b - edgeLight[i];
+    final residual =
+        (luminance[i] - edgeLight[i]).abs() +
+        .65 * (redChroma[i] - edgeRed[i]).abs() +
+        .65 * (blueChroma[i] - edgeBlue[i]).abs();
+    noiseHistogram[math.min(63, (residual * 2).round())]++;
+  }
+  final edges = Uint8List(length);
+  double edge(int a, int b) =>
+      (edgeLight[a] - edgeLight[b]).abs() +
+      .65 * (edgeRed[a] - edgeRed[b]).abs() +
+      .65 * (edgeBlue[a] - edgeBlue[b]).abs();
+  var accumulatedNoise = 0, noiseLevel = 0;
+  for (; noiseLevel < 63; noiseLevel++) {
+    accumulatedNoise += noiseHistogram[noiseLevel];
+    if (accumulatedNoise >= length * .75) break;
+  }
+  final edgeThreshold = math.max(
+    math.max(2.0, input.sensitivity * .1),
+    math.min(8.0, noiseLevel / 2 * 2.5),
+  );
   for (var y = 1; y < height - 1; y++) {
     for (var x = 1; x < width - 1; x++) {
       final i = y * width + x;
-      double edge(int a, int b) =>
-          (luminance[a] - luminance[b]).abs() +
-          .65 * (redChroma[a] - redChroma[b]).abs() +
-          .65 * (blueChroma[a] - blueChroma[b]).abs();
-      if (math.max(edge(i - 1, i + 1), edge(i - width, i + width)) <
-          input.sensitivity * .4) {
+      final fineX = edge(i - 1, i + 1), fineY = edge(i - width, i + width);
+      var wideX = fineX, wideY = fineY;
+      if (x >= 3 && x < width - 3) {
+        wideX = edge(i - 3, i + 3);
+      }
+      if (y >= 3 && y < height - 3) {
+        wideY = edge(i - 3 * width, i + 3 * width);
+      }
+      // Broad illumination gradients are not physical surface borders.
+      if (fineX >= wideX * .42 && math.max(fineX, wideX) >= edgeThreshold) {
+        edges[i] |= 1;
+      }
+      if (fineY >= wideY * .42 && math.max(fineY, wideY) >= edgeThreshold) {
+        edges[i] |= 2;
+      }
+    }
+  }
+  // Keep sustained contours instead of trapping taps in JPEG grain.
+  final contours = Uint8List(length);
+  for (var y = 1; y < height - 1; y++) {
+    for (var x = 1; x < width - 1; x++) {
+      final i = y * width + x;
+      if (edges[i] == 0) continue;
+      var vertical = 0, horizontal = 0;
+      for (var delta = -3; delta <= 3; delta++) {
+        final yy = y + delta, xx = x + delta;
+        if (yy >= 0 &&
+            yy < height &&
+            ((edges[yy * width + x - 1] |
+                        edges[yy * width + x] |
+                        edges[yy * width + x + 1]) &
+                    1) !=
+                0) {
+          vertical++;
+        }
+        if (xx >= 0 &&
+            xx < width &&
+            ((edges[(y - 1) * width + xx] |
+                        edges[y * width + xx] |
+                        edges[(y + 1) * width + xx]) &
+                    2) !=
+                0) {
+          horizontal++;
+        }
+      }
+      if (((edges[i] & 1) != 0 && vertical >= 5) ||
+          ((edges[i] & 2) != 0 && horizontal >= 5)) {
+        contours[i] = 1;
+      }
+    }
+  }
+  edges.setAll(0, contours);
+  // Bridge short interruptions only between established, collinear edge runs.
+  // A handle/highlight or a tiny gap must not open a doorway into the whole wall.
+  void closeGaps(int start, int step, int count) {
+    var previousEnd = -1, previousRun = 0, position = 0;
+    while (position < count) {
+      if (edges[start + position * step] == 0) {
+        position++;
         continue;
       }
+      final begin = position;
+      while (position < count && edges[start + position * step] != 0) {
+        position++;
+      }
+      final run = position - begin, gap = begin - previousEnd;
+      if (previousRun >= 2 && run >= 2 && gap > 0 && gap <= 6) {
+        for (var p = previousEnd; p < begin; p++) {
+          edges[start + p * step] = 1;
+        }
+      }
+      previousEnd = position;
+      previousRun = run;
+    }
+  }
+
+  for (var y = 0; y < height; y++) {
+    closeGaps(y * width, 1, width);
+  }
+  for (var x = 0; x < width; x++) {
+    closeGaps(x, width, height);
+  }
+  final barrier = Uint8List(length);
+  for (var y = 1; y < height - 1; y++) {
+    for (var x = 1; x < width - 1; x++) {
+      if (edges[y * width + x] == 0) continue;
       for (var dy = -1; dy <= 1; dy++) {
         for (var dx = -1; dx <= 1; dx++) {
           final ex = x + dx, ey = y + dy;
@@ -232,7 +398,7 @@ WallSelectionResult selectWallRegion(WallSelectionInput input) {
   visited[seed] = 1;
   final tolerance = input.sensitivity;
   bool similar(int i, int from) =>
-      (luminance[i] - luminance[seed]).abs() <= tolerance * 1.9 &&
+      (luminance[i] - luminance[seed]).abs() <= tolerance * 2.8 &&
       (redChroma[i] - redChroma[seed]).abs() <= tolerance &&
       (blueChroma[i] - blueChroma[seed]).abs() <= tolerance &&
       (luminance[i] - luminance[from]).abs() <= tolerance * .85 &&

@@ -9,13 +9,23 @@ records are retained; the store still validates every write.
 
 The normal surface controls are now **Select / + Add / − Remove**. Remove taps
 subtract a patch, Add can put it back, and selection changes support Undo/Redo
-and reopening while retaining tile perspective and immutable originals. Labelled
-fallback tools are hidden under Advanced. Directional arrows and duplicate undo
-buttons are removed. Closing Advanced resumes the chosen tap mode. Help includes
-**Selecting difficult surfaces**, a 46.2-second recording of the real widgets,
-and a refreshed 28.7-second basic paint clip. Both are offline, silent/captioned
-and fully decoded during validation. Relevant checks/static analysis pass;
-Chrome source **847b1544f5**, APK unchanged.
+and reopening while retaining tile perspective and immutable originals. The
+compact tool row is visible again; only boundary sensitivity and Grow stay under
+Advanced. Closing Advanced keeps the active tool. Directional arrows and
+duplicate undo buttons remain removed. Automatic selection now uses sustained
+contours, short-gap closure and photo-noise filtering to reduce spill across
+pale doors/cupboards without trapping taps in image grain. Real kitchen/bedroom
+and synthetic border tests pass; this is not semantic object recognition.
+
+Choose **− Remove → Outline → Remove outlined area** for an exact manual
+exclusion when colours merge. The rest of the selected surface and tile
+perspective remain intact, including after saving/reopening and Undo/Redo.
+Information now uses short headed sections with smaller paragraph text. Help
+includes **Selecting difficult surfaces**, a refreshed 51-second recording of
+the real widgets, and a refreshed 28.7-second basic paint clip. Both are offline,
+silent/captioned and fully decoded during validation. All 53 affected tests,
+both recording flows and static analysis pass. Chrome source **02fddc29de**;
+APK unchanged. Owner Chrome acceptance remains pending.
 
 Surface-selection workflow, **29 November**: tap/add-area selection and tile
 outlines stay in **1 Select area** until the user chooses **2 Finish**. Boundary,

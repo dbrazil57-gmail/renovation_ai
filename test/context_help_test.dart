@@ -34,6 +34,44 @@ void main() {
   const message =
       'A project file includes rooms, photos and designs. Your API key stays separate.';
   testWidgets(
+    'sectioned surface help has short headings, selectable paragraphs and readable compact text',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: HelpIcon(
+              title: 'Surface tools',
+              message: 'Selection help',
+              sections: [
+                HelpSection(
+                  'Select or remove',
+                  'Choose a mode, then tap a surface.',
+                ),
+                HelpSection(
+                  'Exact outline',
+                  'Outline the door boundary before applying the change.',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(HelpIcon));
+      await tester.pumpAndSettle();
+      expect(find.text('Select or remove'), findsOneWidget);
+      expect(find.text('Exact outline'), findsOneWidget);
+      final paragraphs = tester
+          .widgetList<SelectableText>(find.byType(SelectableText))
+          .toList();
+      expect(paragraphs, hasLength(2));
+      expect(
+        paragraphs.every((paragraph) => paragraph.style?.fontSize == 13),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'desktop hover reveals details; mouse exit hides them; tap opens readable help',
     (tester) async {
       await tester.pumpWidget(
@@ -143,7 +181,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        tester.widget<SelectableText>(find.byType(SelectableText)).data,
+        tester
+            .widgetList<SelectableText>(find.byType(SelectableText))
+            .map((p) => p.data ?? '')
+            .join('\n\n'),
         contains('One file contains'),
       );
       expect(files.writes, 0);

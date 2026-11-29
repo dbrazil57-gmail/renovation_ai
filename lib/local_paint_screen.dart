@@ -473,6 +473,11 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
 
   Future<void> save({bool finishWithAi = false}) async {
     if (busy || selectingWall || recipe == null) return;
+    if (tool == _PaintTool.polygon &&
+        selectionMode == _SelectionMode.remove &&
+        outlineCorners.isNotEmpty) {
+      if (!await removeOutlinedArea(List.of(outlineCorners))) return;
+    }
     setState(() => busy = true);
     try {
       if (!await flush() || !mounted) return;
@@ -530,6 +535,13 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
   );
 
   void selectPanel(int next) {
+    if (next == 1 &&
+        tool == _PaintTool.polygon &&
+        selectionMode == _SelectionMode.remove &&
+        outlineCorners.isNotEmpty) {
+      unawaited(removeOutlinedArea(List.of(outlineCorners), finish: true));
+      return;
+    }
     setState(() {
       panel = next;
       if (next == 1) {
@@ -545,17 +557,57 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
 
   void setAdvancedSelection(bool open) {
     if (advancedSelection == open) return;
-    setState(() {
-      advancedSelection = open;
-      if (!open) {
-        tool = _PaintTool.automatic;
-        polygonIndex = null;
-        live = [];
-        fourCornerOutline = false;
+    setState(() => advancedSelection = open);
+  }
+
+  Future<bool> removeOutlinedArea(
+    List<PaintPoint> points, {
+    bool finish = false,
+  }) async {
+    if (busy || selectingWall) return false;
+    if (points.length < 3) {
+      tell('Add at least three outline points, or cancel the outline.');
+      return false;
+    }
+    setState(() => selectingWall = true);
+    try {
+      final region = await compute(
+        outlineWallRegion,
+        WallOutlineInput(
+          prepared!.width,
+          prepared!.height,
+          points,
+          sensitivity: sensitivity,
+        ),
+      );
+      if (!mounted) return false;
+      changeWall(
+        wall.copyWith(
+          marks: [
+            ...wall.marks,
+            PaintMark(PaintMarkKind.erase, [points.first], region: region),
+          ],
+        ),
+      );
+      setState(() {
         outlineCorners = [];
-        showSelection = wall.marks.isNotEmpty;
-      }
-    });
+        fourCornerOutline = false;
+        polygonIndex = null;
+        showSelection = !finish;
+        if (finish) panel = 1;
+      });
+      return true;
+    } on FormatException catch (error) {
+      tell(error.message.toString());
+      return false;
+    } catch (_) {
+      tell(
+        'The outlined area could not be removed. Your previous selection is kept.',
+      );
+      return false;
+    } finally {
+      if (mounted) setState(() => selectingWall = false);
+    }
   }
 
   void startTileOutline() {
@@ -604,6 +656,14 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
 
   void addCorner(PaintPoint point) {
     if (busy) return;
+    if (selectionMode == _SelectionMode.remove && !fourCornerOutline) {
+      if (outlineCorners.length >= 64) {
+        tell('Finish this outline before adding another.');
+        return;
+      }
+      setState(() => outlineCorners = [...outlineCorners, point]);
+      return;
+    }
     if (fourCornerOutline) {
       final next = [...outlineCorners, point];
       if (next.length < 4) {
@@ -616,6 +676,10 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
           'Choose four corners in order around the surface. The outline must not cross itself.',
         );
         setState(() => outlineCorners = []);
+        return;
+      }
+      if (selectionMode == _SelectionMode.remove) {
+        unawaited(removeOutlinedArea(next));
         return;
       }
       changeWall(
@@ -631,7 +695,10 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
       });
       return;
     }
-    final marks = [...wall.marks];
+    final marks =
+        selectionMode == _SelectionMode.replace && polygonIndex == null
+        ? <PaintMark>[]
+        : [...wall.marks];
     if (polygonIndex == null &&
         marks.isNotEmpty &&
         marks.last.kind == PaintMarkKind.polygon &&
@@ -859,7 +926,11 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                                   live: live,
                                   erasing: tool == _PaintTool.erase,
                                   width: brushWidth,
-                                  polygon: fourCornerOutline
+                                  polygon:
+                                      fourCornerOutline ||
+                                          (tool == _PaintTool.polygon &&
+                                              selectionMode ==
+                                                  _SelectionMode.remove)
                                       ? outlineCorners
                                       : polygonIndex == null
                                       ? null
@@ -1023,7 +1094,9 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                     ? null
                     : (_) => setState(() {
                         selectionMode = mode;
-                        tool = _PaintTool.automatic;
+                        if (tool != _PaintTool.polygon) {
+                          tool = _PaintTool.automatic;
+                        }
                         polygonIndex = null;
                         fourCornerOutline = false;
                         outlineCorners = [];
@@ -1036,6 +1109,140 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
           _SelectionMode.add => 'Tap missed patches to include them.',
           _SelectionMode.remove => 'Tap an unwanted patch to remove it.',
         }, style: Theme.of(context).textTheme.bodySmall),
+        Wrap(
+          spacing: 3,
+          children: [
+            for (final entry in {
+              _PaintTool.automatic: (
+                Icons.touch_app_outlined,
+                'Tap to select surface',
+                'Tap select',
+              ),
+              _PaintTool.polygon: (
+                Icons.pentagon_outlined,
+                'Surface outline',
+                'Outline',
+              ),
+              _PaintTool.brush: (
+                Icons.brush_outlined,
+                'Paint brush',
+                'Add with brush',
+              ),
+              _PaintTool.erase: (
+                Icons.auto_fix_normal,
+                'Erase selection',
+                'Erase',
+              ),
+              _PaintTool.move: (
+                Icons.pan_tool_outlined,
+                'Move / zoom',
+                'Move / zoom',
+              ),
+            }.entries)
+              IconButton.filledTonal(
+                tooltip: entry.value.$2,
+                isSelected: tool == entry.key,
+                onPressed: () => setState(() {
+                  tool = entry.key;
+                  if (tool == _PaintTool.brush) {
+                    selectionMode = _SelectionMode.add;
+                  }
+                  if (tool == _PaintTool.erase) {
+                    selectionMode = _SelectionMode.remove;
+                  }
+                  polygonIndex = null;
+                  live = [];
+                  fourCornerOutline = false;
+                  outlineCorners = [];
+                }),
+                icon: Icon(entry.value.$1),
+              ),
+            IconButton.filledTonal(
+              tooltip: 'Show selection',
+              isSelected: showSelection,
+              onPressed: () => setState(() => showSelection = !showSelection),
+              icon: const Icon(Icons.select_all),
+            ),
+          ],
+        ),
+        if (tool == _PaintTool.polygon)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                fourCornerOutline
+                    ? 'Tap the four corners clockwise from top-left (${outlineCorners.length}/4). This fills across tile and grout gaps.'
+                    : selectionMode == _SelectionMode.remove
+                    ? 'Tap around only the part to remove, then apply the outline.'
+                    : 'Tap around a surface, then finish.',
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed:
+                      selectionMode == _SelectionMode.remove &&
+                          !fourCornerOutline
+                      ? outlineCorners.length < 3
+                            ? null
+                            : () => removeOutlinedArea(List.of(outlineCorners))
+                      : fourCornerOutline
+                      ? () => setState(() {
+                          fourCornerOutline = false;
+                          outlineCorners = [];
+                        })
+                      : polygonIndex == null
+                      ? null
+                      : () => setState(() => polygonIndex = null),
+                  child: Text(
+                    selectionMode == _SelectionMode.remove && !fourCornerOutline
+                        ? 'Remove outlined area'
+                        : fourCornerOutline
+                        ? 'Cancel outline'
+                        : 'Finish outline',
+                  ),
+                ),
+              ),
+              if (selectionMode == _SelectionMode.remove &&
+                  outlineCorners.isNotEmpty &&
+                  !fourCornerOutline)
+                TextButton(
+                  onPressed: () => setState(() => outlineCorners = []),
+                  child: const Text('Cancel outline'),
+                ),
+            ],
+          ),
+        if ((tool == _PaintTool.brush || tool == _PaintTool.erase))
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Brush size'),
+              Slider(
+                min: .008,
+                max: .15,
+                value: brushWidth,
+                onChanged: (value) => setState(() => brushWidth = value),
+              ),
+            ],
+          ),
+        if (wall.finish != LocalFinish.paint)
+          TextButton.icon(
+            onPressed: busy ? null : startTileOutline,
+            icon: const Icon(Icons.crop_free),
+            label: Text(
+              wall.kind == LocalSurfaceKind.splashback
+                  ? 'Outline full splashback'
+                  : 'Outline full tiled surface',
+            ),
+          ),
+        TextButton(
+          onPressed: wall.marks.isEmpty
+              ? null
+              : () {
+                  polygonIndex = null;
+                  changeWall(wall.copyWith(marks: []));
+                },
+          child: const Text('Clear surface selection'),
+        ),
         ExpansionTile(
           key: const ValueKey('advanced-selection-tools'),
           maintainState: true,
@@ -1043,85 +1250,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
           onExpansionChanged: setAdvancedSelection,
           title: const Text('Advanced selection tools'),
           children: [
-            Wrap(
-              spacing: 3,
-              children: [
-                for (final entry in {
-                  _PaintTool.automatic: (
-                    Icons.touch_app_outlined,
-                    'Tap to select surface',
-                    'Tap select',
-                  ),
-                  _PaintTool.polygon: (
-                    Icons.pentagon_outlined,
-                    'Surface outline',
-                    'Outline',
-                  ),
-                  _PaintTool.brush: (
-                    Icons.brush_outlined,
-                    'Paint brush',
-                    'Add with brush',
-                  ),
-                  _PaintTool.erase: (
-                    Icons.auto_fix_normal,
-                    'Erase selection',
-                    'Erase',
-                  ),
-                  _PaintTool.move: (
-                    Icons.pan_tool_outlined,
-                    'Move / zoom',
-                    'Move / zoom',
-                  ),
-                }.entries)
-                  ChoiceChip(
-                    tooltip: entry.value.$2,
-                    selected: tool == entry.key,
-                    label: Text(entry.value.$3),
-                    onSelected: (_) => setState(() {
-                      tool = entry.key;
-                      polygonIndex = null;
-                      live = [];
-                      fourCornerOutline = false;
-                      outlineCorners = [];
-                    }),
-                    avatar: Icon(entry.value.$1, size: 18),
-                  ),
-                FilterChip(
-                  tooltip: 'Show selection',
-                  label: const Text('Show selection'),
-                  selected: showSelection,
-                  onSelected: (value) => setState(() => showSelection = value),
-                  avatar: const Icon(Icons.select_all, size: 18),
-                ),
-              ],
-            ),
-            if (tool == _PaintTool.polygon)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    fourCornerOutline
-                        ? 'Tap the four corners clockwise from top-left (${outlineCorners.length}/4). This fills across tile and grout gaps.'
-                        : 'Tap around a surface, then finish.',
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: fourCornerOutline
-                          ? () => setState(() {
-                              fourCornerOutline = false;
-                              outlineCorners = [];
-                            })
-                          : polygonIndex == null
-                          ? null
-                          : () => setState(() => polygonIndex = null),
-                      child: Text(
-                        fourCornerOutline ? 'Cancel outline' : 'Finish outline',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             if (tool == _PaintTool.automatic) ...[
               const Text(
                 'Tap a surface and check its boundary. Patterned floors may need the outline tool.',
@@ -1148,29 +1276,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                 },
               ),
             ],
-            if ((tool == _PaintTool.brush || tool == _PaintTool.erase))
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Brush size'),
-                  Slider(
-                    min: .008,
-                    max: .15,
-                    value: brushWidth,
-                    onChanged: (value) => setState(() => brushWidth = value),
-                  ),
-                ],
-              ),
-            if (wall.finish != LocalFinish.paint)
-              TextButton.icon(
-                onPressed: busy ? null : startTileOutline,
-                icon: const Icon(Icons.crop_free),
-                label: Text(
-                  wall.kind == LocalSurfaceKind.splashback
-                      ? 'Outline full splashback'
-                      : 'Outline full tiled surface',
-                ),
-              ),
             if (wall.marks.any((m) => m.kind == PaintMarkKind.region))
               ExpansionTile(
                 key: PageStorageKey('surface-boundary-$selected'),
@@ -1208,15 +1313,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                   ),
                 ],
               ),
-            TextButton(
-              onPressed: wall.marks.isEmpty
-                  ? null
-                  : () {
-                      polygonIndex = null;
-                      changeWall(wall.copyWith(marks: []));
-                    },
-              child: const Text('Clear surface selection'),
-            ),
           ],
         ),
       ],
@@ -1509,9 +1605,16 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
   Widget build(BuildContext context) => SavedAppPage(
     page: {...?widget.sessionPage, 'panel': panel},
     child: PopScope(
-      canPop: allowClose || (!busy && !selectingWall && !dirty),
+      canPop:
+          allowClose ||
+          (!busy && !selectingWall && !dirty && outlineCorners.isEmpty),
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop || busy || selectingWall) return;
+        if (tool == _PaintTool.polygon &&
+            selectionMode == _SelectionMode.remove &&
+            outlineCorners.isNotEmpty) {
+          if (!await removeOutlinedArea(List.of(outlineCorners))) return;
+        }
         if (await flush() && context.mounted && !dirty) Navigator.pop(context);
       },
       child: Scaffold(
@@ -1541,7 +1644,29 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
             ),
             HelpIcon(
               title: 'Colours & tiles',
-              message: 'Tap a surface in 1 Select area. Select replaces the area; + Add includes missed patches; − Remove excludes unwanted patches. Choose a mode, then tap. For difficult edges, open Advanced selection tools for outline, brush, erase, sensitivity or rounded growth. Close Advanced to return to tapping. Selection stays here until you choose 2 Finish. Grow follows the current mask. Growth does not recognise real wall edges. Add area or erase for local corrections. Outline full splashback fills a reviewed four-corner area including grout gaps. In Finish, each surface shows its current finish below its name and the selected Paint, Wall tiles or Splashback tiles pill shows the active mode. Select Paint to reuse the same area for paint. New surfaces use 100% opacity. Advanced blending lets the original show through; choose another colour for a lighter or darker finish. Saved opacity is retained. Add separate layers for independent surfaces. Changing local finishes makes no AI request. Selection uses connected colours and edges; similar surfaces can merge. Tile scale and rotation are approximate guidance, not measured dimensions or a product catalogue. Delete one or all layers, even after reopening. Review and send AI polish saves local finishes and opens Refine. Polish with AI opens confirmation; only confirmed generation uses your paid AI connection. AI may change unselected details. Undo lasts for this session. Back keeps your draft; Save version preserves the original and approval. Colours are approximate.',
+              message: 'Select, add or remove a surface. Use Outline for exact boundaries. Tap for tool instructions, saving and AI polish.',
+              sections: const [
+                HelpSection(
+                  'Select / + Add / − Remove',
+                  'Select replaces the area. Add includes a missed patch; Remove takes a tapped patch out. Use Undo at the top if too much changes.',
+                ),
+                HelpSection(
+                  'For an exact boundary',
+                  'Choose Select, Add or Remove, then Outline. Tap around the door, cupboard or surface. Finish outline applies an addition; Remove outlined area applies an exclusion.',
+                ),
+                HelpSection(
+                  'Other visible tools',
+                  'Brush and Erase handle small manual touch-ups. Move / zoom helps you inspect an edge. Show selection reveals the area being edited.',
+                ),
+                HelpSection(
+                  'Advanced: boundary and grow',
+                  'Boundary sensitivity changes how far a tap follows similar colours. Lower it if selection spills. Grow expands thin missed edges. Similar surfaces without a clear border can still merge; Outline gives you direct control.',
+                ),
+                HelpSection(
+                  'Saving and AI polish',
+                  'Finish chooses paint or tiles. Drafts stay on this device; Save version keeps a new image and preserves the original. Review and send AI polish shows the instructions before any paid request. AI may change other details. Colours and tile sizes are visual approximations.',
+                ),
+              ],
             ),
           ],
         ),

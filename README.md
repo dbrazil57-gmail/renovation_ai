@@ -1,15 +1,24 @@
 # RenoImagineAI
 
-**Free limits and simpler surface selection, 29 November:** full project/room/
+**Surface controls and selection accuracy, 29 November:** the compact tool row
+is visible again, alongside **Select / + Add / − Remove**. Only boundary
+sensitivity and Grow are under Advanced. Tap selection now checks sustained
+edges and small frame gaps, with photo-noise filtering; kitchen, bedroom and
+pale-door/cupboard regression checks pass. Similar surfaces with no clear edge
+can still merge: **− Remove → Outline → Remove outlined area** gives an exact
+manual exclusion. It preserves tile perspective, saved drafts and Undo/Redo.
+Information uses short headed sections and smaller paragraphs. Both help clips
+are refreshed: basic paint (28.7s), difficult surfaces (51s). All 53 affected
+selection/help/playback checks, both recording flows and static analysis pass. Chrome source
+**02fddc29de**; APK unchanged. See the
+[acceptance checks](docs/TESTING_GUIDE.md#free-limits-and-select--add--remove---29-november-2026).
+
+**Free limits, 29 November:** full project/room/
 photo allowances disable the relevant creation controls with a reason before
 naming or capture. Free/Standard changes update them immediately. Saved work and
-the chosen-original allowance stay intact. Surface editing now offers **Select**,
-**+ Add** and **− Remove**; optional labelled tools are under Advanced, with redundant
-arrows/history controls removed. Tap removal saves/reopens, supports Undo/Redo and
-preserves tile perspective. Help adds **Selecting difficult surfaces** (46.2s)
-and refreshes basic paint (28.7s), using actual widgets and sample data offline.
-Relevant tests and static analysis pass; Chrome source **847b1544f5**. APK unchanged.
-See [acceptance checks](docs/TESTING_GUIDE.md#free-limits-and-select--add--remove---29-november-2026).
+the chosen-original allowance stay intact. The earlier 91 focused quota,
+selection and help checks passed; current selection refinements are described
+above. These changes have not yet been packaged in a new APK.
 
 **Surface-selection workflow, 29 November:** taps, added patches and completed
 outlines stay in Select until you choose Finish. Boundary tools stay in Select;
