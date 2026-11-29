@@ -1,5 +1,13 @@
 # RenoImagineAI feature status
 
+Original-photo selection, **29 November**: choosing Original or another room
+photo selects **Room / New design**. This also applies when reselecting Original
+from Style. Generated/local design selection retains its refinement behaviour;
+stored photos, versions and written choices are retained. Sixteen focused checks
+pass for source selection and related workflows.
+Static analysis is clean; Chrome source 176953bfd0 is HTTP-verified on the same
+localhost:7357. Phone APK packaging remains on request.
+
 ## Saved-result navigation and Free editing - 29 November 2026
 
 Setup displays persistent saved-design thumbnails across all steps. Generated

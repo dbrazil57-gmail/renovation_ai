@@ -223,10 +223,16 @@ void main() {
       final originalThumbnail = find.byWidgetPredicate(
         (w) => w is FocusVersionThumbnail && w.title == 'Original',
       );
+      await tester.tap(find.byKey(const ValueKey('focus-section-style')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(originalThumbnail);
       await tester.tap(originalThumbnail);
       await tester.pumpAndSettle();
       expect(currentMode(tester), RoomDesignMode.newDesign);
+      expect(
+        tester.widget<FocusWorkspace>(find.byType(FocusWorkspace)).selected,
+        FocusSection.room,
+      );
       expect(
         find.text(
           'Describe the specific correction in Refine before generating.',
@@ -234,6 +240,16 @@ void main() {
         findsNothing,
       );
       await cancelConfirmation(tester, original);
+      // Clicking the already-selected original from Style has the same default.
+      await tester.tap(find.byKey(const ValueKey('focus-section-style')));
+      await tester.pumpAndSettle();
+      await tester.tap(originalThumbnail);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<FocusWorkspace>(find.byType(FocusWorkspace)).selected,
+        FocusSection.room,
+      );
+      expect(currentMode(tester), RoomDesignMode.newDesign);
       await tester.tap(find.byKey(const ValueKey('focus-section-refine')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Partial'));

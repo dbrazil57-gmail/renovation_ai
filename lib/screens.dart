@@ -2030,7 +2030,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     setState(() {
       selectedId = id;
       restoredSupportingIds = null;
-      if (id != null) _visitSection(FocusSection.refine);
+      _visitSection(id == null ? FocusSection.room : FocusSection.refine);
     });
     widget.onDesignSelected?.call(id);
   }

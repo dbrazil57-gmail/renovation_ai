@@ -1,5 +1,14 @@
 # RenoImagineAI next steps
 
+## Original-photo workspace default - 29 November 2026
+
+- [x] Clicking Original or another room-photo source now selects the Room tab
+  and New design mode, including when Original was already selected in Style.
+  Generated/local design selection keeps its existing refinement behaviour.
+- [x] Pass 16 focused source-selection, workflow and workspace-feedback tests;
+  static analysis is clean. Release web source 176953bfd0 builds and is
+  HTTP-verified at the same localhost:7357. No APK requested or built.
+
 ## Saved images, Free editing and Home - 29 November 2026
 
 - [x] Replace setup's transient generation previews with a storage-backed gallery

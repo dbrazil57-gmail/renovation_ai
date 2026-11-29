@@ -1,5 +1,13 @@
 # Testing and storage reference
 
+Original-photo default, **29 November**: in the design workspace, choose Style
+or Refine, then click Original. Expect Room and New design, the original preview,
+retained style/palette/versions and no AI request. Repeat while Original is already
+selected in Style and with another original angle. Generated designs should still
+open their refinement controls. Sixteen focused checks pass; saved explicitly
+partial original-photo edits can still resume their mode on refresh until the
+user selects an original again.
+
 ## Saved-design Free editing acceptance - 29 November 2026
 
 1. In Free testing, create one room/original and generate three results. Move

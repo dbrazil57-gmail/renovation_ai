@@ -1,5 +1,10 @@
 # RenoImagineAI
 
+**Original-photo default, 29 November:** clicking Original or another original
+room photo selects **Room / New design**. Generated/local designs retain their
+refinement behaviour. Sixteen focused checks and static analysis pass; Chrome
+source **176953bfd0** is HTTP-verified at localhost:7357. Refresh to load it.
+
 **Saved-design editing fix, 29 November 2026:** setup now reads saved versions
 from project storage on every step. Generated designs remain accessible after
 Back/Continue/reopening; tap a thumbnail or Edit this design for the full paint,
