@@ -75,9 +75,11 @@ void main() {
       );
       final ai = find.byKey(const ValueKey('ai-connection-settings'));
       final appearance = find.byKey(const ValueKey('app-appearance-settings'));
+      // Settings lazily builds rows. Lower-priority appearance may be outside
+      // the initial viewport once private testing controls are present.
       expect(
-        tester.getTopLeft(ai).dy,
-        lessThan(tester.getTopLeft(appearance).dy),
+        tester.widget<ExpansionTile>(find.byType(ExpansionTile).first).key,
+        const ValueKey('ai-connection-settings'),
       );
       expect(find.byType(AiConnectionCard), findsNothing);
       expect(find.byKey(const ValueKey('app-theme-oceanBlue')), findsNothing);
@@ -86,7 +88,11 @@ void main() {
       expect(find.byType(AiConnectionCard), findsOneWidget);
       await tester.tap(find.text('AI connection and models'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(appearance);
+      await tester.scrollUntilVisible(
+        appearance,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       // Let the scroll layout complete before tapping the visible header.
       await tester.pumpAndSettle();
       await tester.tap(find.text('App appearance'));

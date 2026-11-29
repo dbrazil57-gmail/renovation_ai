@@ -1,5 +1,18 @@
 # Product and research reference
 
+## Private tier testing without Samsung - 29 November 2026
+
+Owner needs interactive Free/Standard testing before real checkout exists.
+Private Settings now exposes Off/Free/Standard. It uses a separate persistent
+workspace, the real feature/limit checks, and session-only copies of the owner's
+connected provider credentials. Off returns to normal work; switching does not
+delete designs or reset the test Free photo ledger. Normal credentials and
+project/installation records are untouched. A persistent header and settings
+copy label simulation. No signed licence, payment or authority response is faked.
+The private build guard is enforced in the API and UI; licensed/unknown modes
+cannot use the override via saved project/preferences. This feature tests tier
+behaviour only; actual Samsung purchase/expiry/refund paths remain outstanding.
+
 ## Confirmed Free / Standard scope - 29 November 2026
 
 The owner chooses permanent limited Free + paid Standard, one shared app.

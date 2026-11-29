@@ -1,5 +1,24 @@
 # RenoImagineAI next steps
 
+## Private tier simulator - 29 November 2026
+
+- [x] Add Settings > Tier testing with Off/Free/Standard pill in private builds.
+  Free applies real quota/photo/feature checks; Standard unlocks those tools
+  without a Samsung transaction, signed grant or hosted access request.
+- [x] Keep normal projects separate using dedicated persistent test record/photo
+  boxes. Off returns to normal projects. A small banner labels every test screen.
+- [x] Preserve Free's chosen-photo lock across switching/reopening. Retain test
+  projects/designs on downgrade. Copy normal AI credentials into session memory
+  only; test key removal cannot delete the normal stored key.
+- [x] Reject simulation in licensed/unknown builds, including forged preferences.
+  Block switching during AI work; save drafts/files before leaving via Off.
+- [x] Pass nine new policy/navigation/persistence/key-isolation tests, including
+  320px phone controls. All 524 tests and static analysis pass. Release Chrome
+  source 3ab82b773e builds and is HTTP-verified at the same localhost:7357.
+- [ ] Real phone acceptance when the owner next requests an APK; no separate
+  app package or uninstall is needed. Samsung purchase/expiry/refund acceptance
+  stays separate from feature simulation.
+
 ## Free / Standard permissions - 29 November 2026
 
 - [x] Owner chooses permanent limited Free plus paid Standard in the same app.

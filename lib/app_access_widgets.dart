@@ -33,10 +33,13 @@ class _AppAccessSettingsCardState extends State<AppAccessSettingsCard> {
       access: widget.access,
       billing: widget.billing ?? SamsungMethodChannel(),
     );
-    unawaited(_load());
+    // Other Settings rows also listen to access. Finish mounting the rows before
+    // load() can notify them, including when Settings is restored at startup.
+    unawaited(Future<void>.microtask(_load));
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     await widget.access.load();
     final available = await samsung.available();
     if (mounted) setState(() => checkoutAvailable = available);
@@ -81,7 +84,9 @@ class _AppAccessSettingsCardState extends State<AppAccessSettingsCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  access.privateBuild
+                  access.simulatingTier
+                      ? 'Private tier simulation, not a purchase or licence check. AI provider charges are separate.'
+                      : access.privateBuild
                       ? 'This private test build has no software expiry. AI provider charges are separate.'
                       : 'Free and Standard use the same app. Free has no expiry. Saved projects remain available to view and export when paid access ends. Your own AI key and provider charges are separate.',
                 ),

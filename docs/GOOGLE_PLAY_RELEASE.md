@@ -1,5 +1,12 @@
 # RenoImagineAI - store release guide
 
+Private builds now provide Settings > Tier testing > Off/Free/Standard for
+feature acceptance before Samsung is configured. It uses isolated persistent
+project/photo storage and session-only credential copies. Actual public limits
+and feature checks apply; no purchase, signed grant or service response is
+fabricated. Public/unknown build modes cannot enable this override. It must not
+be described as completed Samsung checkout/expiry/refund/restore testing.
+
 ## Free Standard and optional features - 29 November 2026
 
 The latest approved launch model supersedes the earlier timed-trial proposal:

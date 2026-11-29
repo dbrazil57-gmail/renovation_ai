@@ -32,6 +32,7 @@ class RenovisionStore extends ChangeNotifier {
   final AiService ai;
   final AppFiles files;
   final AppAccess access;
+  final bool tierTestWorkspace;
   late final ProjectDocuments documents;
   int _sequence = 0;
   final _purgingProjects = <String>{};
@@ -73,19 +74,19 @@ class RenovisionStore extends ChangeNotifier {
     AiService? ai,
     AppFiles? files,
     AppAccess? access,
+    this.tierTestWorkspace = false,
   }) : ai = ai ?? AiService(),
        files = files ?? createAppFiles(),
        access = access ?? AppAccess() {
-    this.ai.featureGuard = this.access.privateBuild
-        ? null
-        : (feature, inputs) async {
-            try {
-              final allowed = await requireFeatures({feature}, online: true);
-              await _claimFreePhotos(inputs, allowed);
-            } on AccessFailure catch (error) {
-              throw AiFailure(error.message);
-            }
-          };
+    this.ai.featureGuard = (feature, inputs) async {
+      if (this.access.unrestricted) return;
+      try {
+        final allowed = await requireFeatures({feature}, online: true);
+        await _claimFreePhotos(inputs, allowed);
+      } on AccessFailure catch (error) {
+        throw AiFailure(error.message);
+      }
+    };
     final savedAppearance = records.get('settings:appearance');
     appearance = ValueNotifier(AppThemeChoice.fromSaved(savedAppearance));
     documents = ProjectDocuments(
@@ -199,7 +200,7 @@ class RenovisionStore extends ChangeNotifier {
   // Serialize quota decisions with writes so double taps cannot create two
   // Free workspaces. Failed writes do not break subsequent requests.
   Future<T> _workspaceWrite<T>(Future<T> Function() action) {
-    if (access.privateBuild) return action();
+    if (access.unrestricted) return action();
     final task = _workspaceQueue.then((_) => action());
     _workspaceQueue = task.then<void>(
       (_) {},
@@ -209,11 +210,34 @@ class RenovisionStore extends ChangeNotifier {
   }
 
   static const _freePhotoKey = 'settings:free_photo_allowance_v1';
+  String get _allowanceKey => tierTestWorkspace
+      ? 'settings:test_free_photo_allowance_v1'
+      : _freePhotoKey;
+
+  Future<void> setPrivateTestTier(AppTier tier) async {
+    if (!tierTestWorkspace ||
+        !access.privateBuild ||
+        (tier != AppTier.free && tier != AppTier.standard)) {
+      throw const AccessFailure(
+        'Use the separate private tier-testing workspace.',
+      );
+    }
+    if (ai.activity.active) {
+      throw const AccessFailure(
+        'Wait for the current AI request to finish before switching tiers.',
+      );
+    }
+    await records.put('settings:private_test_tier', tier.name);
+    await records.flush();
+    access.setTestTier(tier);
+    notifyListeners();
+  }
+
   Future<void> _withPhotoAllowance(void Function(FreePhotoAllowance) action) {
     final task = _allowanceQueue.then((_) async {
-      final allowance = FreePhotoAllowance.restore(records.get(_freePhotoKey));
+      final allowance = FreePhotoAllowance.restore(records.get(_allowanceKey));
       action(allowance);
-      await records.put(_freePhotoKey, allowance.toMap());
+      await records.put(_allowanceKey, allowance.toMap());
       await records.flush();
     });
     _allowanceQueue = task.then<void>(
@@ -243,7 +267,7 @@ class RenovisionStore extends ChangeNotifier {
 
   Future<void> _rememberImportedOrigin(ProjectBackup backup) async {
     final code = backup.project.freeInstallationCode;
-    if (access.privateBuild || code == null) return;
+    if (access.unrestricted || code == null) return;
     await _withPhotoAllowance((allowance) {
       if (code != allowance.installationCode) {
         allowance.foreignPhotos.addAll(
@@ -256,7 +280,7 @@ class RenovisionStore extends ChangeNotifier {
   bool freeProjectNeedsStandard(String projectId) {
     final origin = projectById(projectId)?.freeInstallationCode;
     if (access.permissions.tier != AppTier.free || origin == null) return false;
-    final local = records.get(_freePhotoKey);
+    final local = records.get(_allowanceKey);
     return local is! Map || local['installationCode'] != origin;
   }
 
@@ -283,7 +307,7 @@ class RenovisionStore extends ChangeNotifier {
     String sourceId,
     Uint8List result,
   ) async {
-    if (access.privateBuild || records.get(_freePhotoKey) == null) return;
+    if (access.unrestricted || records.get(_allowanceKey) == null) return;
     await _withPhotoAllowance((allowance) {
       final source = imageFor(sourceId);
       if (source != null) {
@@ -745,9 +769,9 @@ class RenovisionStore extends ChangeNotifier {
         ...raw,
         if (access.permissions.tier == AppTier.free &&
             raw['freeInstallationCode'] == null &&
-            records.get(_freePhotoKey) is Map)
+            records.get(_allowanceKey) is Map)
           'freeInstallationCode':
-              (records.get(_freePhotoKey) as Map)['installationCode'],
+              (records.get(_allowanceKey) as Map)['installationCode'],
       }),
       rooms: rooms,
       designs: designs,
@@ -988,7 +1012,7 @@ class RenovisionStore extends ChangeNotifier {
         id: _newId(),
         name: uniqueProjectName(name),
         freeInstallationCode: allowed.tier == AppTier.free
-            ? (records.get(_freePhotoKey) as Map)['installationCode'] as String
+            ? (records.get(_allowanceKey) as Map)['installationCode'] as String
             : null,
         created: DateTime.now(),
       );

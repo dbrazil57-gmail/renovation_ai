@@ -1,6 +1,7 @@
 import 'app_notices.dart';
 import 'app_access_widgets.dart';
 import 'app_access.dart';
+import 'tier_test_workspace.dart';
 import 'wording_region.dart';
 import 'ai_usage_widgets.dart';
 import 'ai_usage.dart';
@@ -1345,6 +1346,8 @@ class SettingsTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AiConnectionSettingsCard(ai: store.ai),
+        if (store.access.privateBuild)
+          TierTestControls(store: store, beforeSwitch: beforeBackup),
         AppAccessSettingsCard(
           access: store.access,
           projectCount: store.projects.length,

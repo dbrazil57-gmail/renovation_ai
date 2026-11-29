@@ -1,5 +1,23 @@
 # RenoImagineAI feature status
 
+## Private Free / Standard simulator - 29 November 2026
+
+Settings has an Off/Free/Standard pill in private builds. It opens a dedicated
+local test workspace using the same feature/photo limits as the public policy.
+The active tier is labelled across screens. Switching to Standard needs no
+Samsung setup; it is explicitly a simulation, not a purchase or signed licence.
+Off returns to normal projects. Test work persists in separate boxes and the
+chosen Free original does not reset when switching or deleting work. Normal
+project/allowance/settings storage is not modified by the simulator.
+
+Connected BYO credentials are copied into session memory, so test changes/removal
+do not overwrite normal stored keys. Real AI requests still require confirmation
+and provider charges. Licensed/unknown builds hide controls and reject simulated
+access even if local preferences are forged. This is shared Flutter code for
+Chrome/Android; phone packaging waits for an explicit APK request.
+All 524 tests and static analysis pass, including nine new simulator checks.
+Chrome source 3ab82b773e is built and HTTP-verified on the same localhost:7357.
+
 ## Free and Standard access preparation - 29 November 2026
 
 One app now supports a permanent Free policy and verified Standard permissions.

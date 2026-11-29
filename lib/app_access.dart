@@ -242,6 +242,7 @@ class AppAccess extends ChangeNotifier {
   DateTime? _highWater;
   Future<void>? _loading;
   bool _disposed = false;
+  AppTier? _testTier;
 
   AppAccess({
     AccessConfiguration? configuration,
@@ -255,6 +256,23 @@ class AppAccess extends ChangeNotifier {
        clock = clock ?? DateTime.now;
 
   bool get privateBuild => configuration.privateBuild;
+  AppTier? get testTier => privateBuild ? _testTier : null;
+  bool get unrestricted => privateBuild && testTier == null;
+  bool get simulatingTier => testTier != null;
+
+  /// No receipt or paid entitlement is fabricated. Store builds cannot enable
+  /// this through a local setting or an imported project.
+  void setTestTier(AppTier? tier) {
+    if (!privateBuild ||
+        (tier != null && tier != AppTier.free && tier != AppTier.standard)) {
+      throw const AccessFailure(
+        'Tier simulation is available only in private test builds.',
+      );
+    }
+    _testTier = tier;
+    _changed();
+  }
+
   String? get deviceId {
     final key = _installationKey;
     return key == null
@@ -268,7 +286,9 @@ class AppAccess extends ChangeNotifier {
         _highWater!.subtract(const Duration(minutes: 5)),
       );
   bool get canCreate =>
-      privateBuild || (hasCurrentGrant && grant!.plan != AccessPlan.free);
+      unrestricted ||
+      testTier == AppTier.standard ||
+      (hasCurrentGrant && grant!.plan != AccessPlan.free);
   bool get hasCurrentGrant =>
       (ready &&
       !clockMovedBack &&
@@ -277,8 +297,10 @@ class AppAccess extends ChangeNotifier {
       grant!.permits(clock().toUtc()));
 
   AppPermissions get freePermissions => AppPermissions(
-    tier: configuration.mode == 'licensed' ? AppTier.free : AppTier.unavailable,
-    features: configuration.mode == 'licensed'
+    tier: configuration.mode == 'licensed' || simulatingTier
+        ? AppTier.free
+        : AppTier.unavailable,
+    features: configuration.mode == 'licensed' || simulatingTier
         ? freeFeatureIds
         : const {'saved_work'},
     projectLimit: freePolicy.projectLimit,
@@ -287,6 +309,15 @@ class AppAccess extends ChangeNotifier {
   );
 
   AppPermissions get permissions {
+    if (testTier == AppTier.free) return freePermissions;
+    if (testTier == AppTier.standard) {
+      return AppPermissions(
+        tier: AppTier.standard,
+        features: Set.unmodifiable(
+          AppFeature.values.map((feature) => feature.id),
+        ),
+      );
+    }
     if (privateBuild) {
       return const AppPermissions(tier: AppTier.privateTest, features: {});
     }
@@ -324,7 +355,15 @@ class AppAccess extends ChangeNotifier {
     Set<AppFeature> features, {
     bool online = false,
   }) async {
-    if (privateBuild) return permissions;
+    if (privateBuild) {
+      final allowed = permissions;
+      if (features.any((feature) => !allowed.allows(feature))) {
+        throw const AccessFailure(
+          'This feature is locked in the Free tier test. Switch to Standard in Settings > Tier testing to compare it.',
+        );
+      }
+      return allowed;
+    }
     await load();
     var allowed = permissions;
     if (!privateBuild &&
@@ -363,7 +402,9 @@ class AppAccess extends ChangeNotifier {
     return allowed;
   }
 
-  String get status => privateBuild
+  String get status => simulatingTier
+      ? '${permissions.label} simulation · private test'
+      : privateBuild
       ? 'Private test build'
       : !ready
       ? 'Checking app access'
@@ -453,6 +494,11 @@ class AppAccess extends ChangeNotifier {
   /// Called before a paid AI request, not after a provider could have billed it.
   Future<void> requireCreation({bool online = false}) async {
     if (privateBuild) {
+      if (testTier == AppTier.free) {
+        throw const AccessFailure(
+          'Standard creation is unavailable in the Free tier test.',
+        );
+      }
       return;
     }
     await load();

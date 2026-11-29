@@ -1,5 +1,17 @@
 # RenoImagineAI
 
+**Private tier testing, 29 November 2026:** Settings now has an **Off / Free /
+Standard** pill. Free/Standard opens a separate persistent test workspace; Off
+returns to normal projects. The simulator applies actual limits/feature guards
+without Samsung, a purchase or a licence server. Your normal projects, chosen
+Free photo allowance and saved provider keys are separate. A connected personal
+key is copied into test-session memory only; AI charges still apply after the
+usual confirmation. Public/unknown builds cannot enable or display the simulator.
+Test Chrome first; these controls will enter the next explicitly requested APK.
+All **524 tests** pass, static analysis is clean and Chrome source **3ab82b773e**
+is HTTP-verified at localhost:7357. The existing APK is unchanged.
+See [tier-testing steps](docs/TESTING_GUIDE.md#private-tier-simulator---29-november-2026).
+
 **Free/Standard preparation, 29 November 2026:** one app now has configurable
 Free limits (one active project, one active room, one chosen original photo),
 signed Standard/feature permissions and a Plans & access view. Free can try

@@ -126,7 +126,14 @@ class _RenovisionStartupState extends State<RenovisionStartup> {
 
 class RenovisionApp extends StatefulWidget {
   final RenovisionStore store;
-  const RenovisionApp({super.key, required this.store});
+  final GlobalKey<NavigatorState>? navigatorKey;
+  final TransitionBuilder? appBuilder;
+  const RenovisionApp({
+    super.key,
+    required this.store,
+    this.navigatorKey,
+    this.appBuilder,
+  });
 
   @override
   State<RenovisionApp> createState() => _RenovisionAppState();
@@ -239,6 +246,8 @@ class _RenovisionAppState extends State<RenovisionApp> {
           child: ValueListenableBuilder<AppThemeChoice>(
             valueListenable: store.appearance,
             builder: (context, choice, _) => MaterialApp(
+              navigatorKey: widget.navigatorKey,
+              builder: widget.appBuilder,
               title: appName,
               debugShowCheckedModeBanner: false,
               theme: buildRenovisionTheme(choice: choice),

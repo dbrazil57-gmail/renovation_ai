@@ -1,5 +1,44 @@
 # Testing and storage reference
 
+## Private tier simulator - 29 November 2026
+
+Samsung is not needed to test feature tiers. In a private build:
+
+1. Open Settings > **Tier testing · private build**. Select **Free**. A separate
+   test workspace opens with a small Private tier test banner. The first visit
+   is empty; later visits retain test projects. Normal work stays separate.
+2. Create a project, room and original photo. A second project/room/original must
+   be refused in Free. Multiple ideas, models and refinements of the chosen
+   original remain permitted; reference research is locked. Deletion does not
+   reset the chosen-photo allowance. Restored/imported work cannot grant a tier.
+3. Open Settings in that workspace and select **Standard**. Extra workspaces/
+   originals and reference research become available. No payment, receipt or
+   licensing-service call occurs. Switch back to **Free**: extra work is kept
+   and remains viewable/exportable; creation follows Free limits again.
+4. Select **Off** in Settings to save pending draft/file changes and return to
+   normal projects. Their counts, images, preferences and stored keys must be
+   unchanged. Re-enter Free/Standard and verify test projects and photo lock.
+5. Connect a personal provider in normal Settings first to inherit it. The test
+   workspace gets session-only credential copies; removing/changing one there
+   cannot overwrite normal remembered keys. Test-only keys are not retained
+   after leaving. Generations/analysis are real paid provider calls after the
+   normal confirmation. No AI request is automatically sent by a tier switch.
+6. During an AI operation, tier switching must be disabled. On licensed/unknown
+   builds there must be no simulator UI or activation, even with forged saved
+   tier preferences. Actual checkout, receipt verification, expiry/refunds and
+   store restore require the later Samsung/service acceptance checks.
+
+The isolated Hive boxes are renovision_tier_test_records_v1 and
+renovision_tier_test_photos_v1. The simulator does not change the app package,
+server address or normal records/photos. Do not uninstall or clear owner data
+for these tests. Next requested APK uses the same shared Flutter controls.
+
+Verification: **524 tests** pass, including nine new simulator tests and the
+existing camera/save/navigation suite. Static analysis and release web build are
+clean. Source **3ab82b773e** is HTTP-verified at localhost:7357. Test setup uses
+disposable boxes/synthetic credentials; no owner data reset, real AI generation,
+purchase or native APK build was performed. APK 1.0.21 checksum is unchanged.
+
 ## Free Standard and installation acceptance - 29 November 2026
 
 Use disposable records/profile, never clear the owner's Chrome or phone data.
