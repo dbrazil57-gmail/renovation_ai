@@ -1,5 +1,22 @@
 # RenoImagineAI next steps
 
+## Select / Finish workflow and shaped growth - 29 November 2026
+
+- [x] Keep taps, added patches and completed/cancelled tile outlines in Select.
+  Advance only when Finish is selected. Keep boundary/sensitivity/growth and
+  full tile outlines in Select; retain the Add area switch and expanded controls.
+- [x] Replace the outline's linked-node icon with a polygon. In Finish, image
+  gestures pan/zoom rather than replacing the selected surface.
+- [x] Add rounded growth following an irregular automatic-selection mask through
+  Flutter's compute path. Retain directional arrows under Advanced and Undo/Redo.
+  Growth expands reviewed pixels; it does not detect semantic wall boundaries.
+- [x] Put opacity under Blend with original (advanced). Start new surfaces at
+  100%; retain saved opacity. Use colour selection for lighter/darker finishes.
+- [x] Verify affected paint, selection, refinement and saved-page checks; static
+  analysis is clean. Chrome release source: 3d8f7325b5. No new APK requested.
+- [ ] Owner acceptance: add several missed patches without leaving Select, grow
+  an irregular boundary, then choose Finish and reopen the saved draft.
+
 ## Selectable deletion confirmation names - 29 November 2026
 
 - [x] Make the exact room/project name selectable above its confirmation field,

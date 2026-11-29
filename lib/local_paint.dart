@@ -178,7 +178,7 @@ class PaintSurface {
   PaintSurface({
     required this.name,
     this.rgb = 0xD7C7AC,
-    this.coverage = .95,
+    this.coverage = 1,
     Iterable<PaintMark> marks = const [],
     this.kind = LocalSurfaceKind.wall,
     this.finish = LocalFinish.paint,

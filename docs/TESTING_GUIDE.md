@@ -1,5 +1,29 @@
 # Testing and storage reference
 
+## Select / Finish workflow - 29 November 2026
+
+1. Open Colours & tiles, tap a wall, enable Add area to this surface and tap
+   more missed patches. Stay in Select with that switch retained. Repeated
+   sensitivity changes must preserve all patches and remain in Select.
+2. Grow selected area belongs to Select. Try Grow around outline on an irregular
+   automatic selection, adjust its amount and undo/redo. Open Directional growth
+   (advanced) for the old arrows. Controls stay expanded. Growth can cross real
+   edges: use added patches or erase for local corrections and inspect the result.
+3. Surface outline uses a polygon icon. For tiles, Outline full splashback/tiled
+   surface is in Select. Finishing four corners or cancelling an outline must
+   leave Select open so more selection work is possible.
+4. Choose Finish explicitly. Boundary/growth tools are absent here. Drag/zoom
+   the image without changing the surface selection. Choose a lighter/darker
+   colour normally; Blend with original (advanced) controls transparency.
+   New surfaces start at 100% opacity; older saved values must not be reset.
+5. Return to Select: Add area and growth amount remain. Reopen the draft or
+   refresh: saved surfaces/colours and the selected editor phase are retained.
+
+Verified affected paint/selection/refinement/page-restoration checks, including
+irregular-mask growth against exact distance expectations, edge clipping,
+unchanged originals, saved opacity, multi-patch phone flow and Undo/Redo.
+Static analysis is clean. Chrome source **3d8f7325b5**; APK unchanged.
+
 Deletion confirmation, **29 November**: open room/project deletion (or archived
 project cleanup after the backup choice), select the displayed name and copy it.
 Paste it into the name field: the confirmation action becomes available. Cancel
@@ -703,10 +727,11 @@ timestamps and full decodes pass. Current installed APK remains 1.0.18+19.
    Refresh setup, edit the goal,
    return and inspect the workspace field: the latest saved goal remains. Earlier
    photos/versions, approval and pending edits must not be cleared or overwritten.
-6. In Colours & tiles, automatically select a surface, then Adjust surface boundary.
+6. In Colours & tiles, automatically select a surface and stay in Select.
    Change sensitivity repeatedly: Select and its slider stay open. Added automatic
    patches remain separate, with no duplicate patch added by changing sensitivity.
-   Grow selected area works in Select and Finish; change its distance, tap Right,
+   Grow selected area belongs to Select. Use rounded growth or open Directional
+   growth (advanced); change its distance, tap Right,
    then Left/Up/Down or All sides. Controls remain expanded. Inline Undo/Redo reverses
    the latest change, using the same session history as the toolbar. Add area stays
    selected when scrolling between these controls in Select. Each arrow tap applies

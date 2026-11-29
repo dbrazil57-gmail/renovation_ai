@@ -18,6 +18,82 @@ class WallSelectionResult {
   WallSelectionResult(this.region, this.pixels);
 }
 
+class WallSelectionGrowthInput {
+  final PaintRegion region;
+  final int pixels;
+  WallSelectionGrowthInput(this.region, {this.pixels = 1});
+}
+
+/// Circular dilation follows the current mask rather than a rectangular box.
+/// This expands pixels, not semantic wall boundaries. Two squared-distance
+/// passes keep it linear in mask size, including larger irregular selections.
+PaintRegion growWallSelection(WallSelectionGrowthInput input) {
+  final region = input.region, radius = input.pixels;
+  if (radius < 0 || radius > 32) {
+    throw ArgumentError('Use a selection growth from 0 to 32 pixels.');
+  }
+  if (radius == 0) return region;
+  final width = region.width, height = region.height;
+  final limit = radius * radius, outside = limit + 1;
+  final horizontal = Uint16List(width * height);
+  for (var y = 0; y < height; y++) {
+    var distance = radius + 1;
+    for (var x = 0; x < width; x++) {
+      distance = region.contains(x, y) ? 0 : math.min(radius + 1, distance + 1);
+      horizontal[y * width + x] = math.min(outside, distance * distance);
+    }
+    distance = radius + 1;
+    for (var x = width - 1; x >= 0; x--) {
+      distance = region.contains(x, y) ? 0 : math.min(radius + 1, distance + 1);
+      final index = y * width + x;
+      horizontal[index] = math.min(horizontal[index], distance * distance);
+    }
+  }
+  final bits = Uint8List(region.bits.length);
+  final vertices = Int32List(height), breaks = Float64List(height + 1);
+  for (var x = 0; x < width; x++) {
+    var last = -1;
+    for (var y = 0; y < height; y++) {
+      final value = horizontal[y * width + x];
+      if (value > limit) continue;
+      var crossing = double.negativeInfinity;
+      while (last >= 0) {
+        final previous = vertices[last];
+        crossing =
+            (value +
+                y * y -
+                horizontal[previous * width + x] -
+                previous * previous) /
+            (2 * (y - previous));
+        if (crossing > breaks[last]) break;
+        last--;
+      }
+      last++;
+      vertices[last] = y;
+      breaks[last] = last == 0 ? double.negativeInfinity : crossing;
+      breaks[last + 1] = double.infinity;
+    }
+    if (last < 0) continue;
+    var nearest = 0;
+    for (var y = 0; y < height; y++) {
+      while (nearest < last && breaks[nearest + 1] < y) {
+        nearest++;
+      }
+      final dy = y - vertices[nearest];
+      if (horizontal[vertices[nearest] * width + x] + dy * dy <= limit) {
+        final index = y * width + x;
+        bits[index >> 3] |= 1 << (index & 7);
+      }
+    }
+  }
+  return PaintRegion(
+    width: width,
+    height: height,
+    bits: bits,
+    sensitivity: region.sensitivity,
+  );
+}
+
 /// Explicit directional expansion of a reviewed mask. The original is immutable;
 /// the editor records this as an undoable draft change, not a source-image edit.
 PaintRegion extendWallSelectionEdge(

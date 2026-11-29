@@ -1,5 +1,14 @@
 # RenoImagineAI
 
+**Surface-selection workflow, 29 November:** taps, added patches and completed
+outlines stay in Select until you choose Finish. Boundary tools stay in Select;
+Finish supports pan/zoom. Rounded growth follows irregular automatic selections,
+with directional arrows under Advanced. The outline icon is a polygon. Opacity
+is under Blend with original (advanced); new surfaces start at 100% while saved
+values remain. Relevant paint, refinement, selection and page-restoration checks
+and static analysis pass. Chrome source **3d8f7325b5**; APK unchanged. See the
+[selection workflow checks](docs/TESTING_GUIDE.md#select--finish-workflow---29-november-2026).
+
 **Delete confirmation, 29 November:** room, project and archive dialogs show a
 selectable name for copying/pasting into the confirmation field. All 19 existing
 management/deletion tests and static analysis pass. Chrome source **75f90474bd**;

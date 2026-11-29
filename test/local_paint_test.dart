@@ -277,6 +277,14 @@ void main() {
   test(
     'paint settings are immutable, bounded and never retain connection fields',
     () {
+      expect(PaintSurface(name: 'New wall').coverage, 1);
+      expect(
+        LocalPaintRecipe.fromMap(recipe(coverage: .6).toMap())
+            .surfaces
+            .single
+            .coverage,
+        .6,
+      );
       final current = recipe();
       final map = current.toMap();
       (map['surfaces'] as List).first['rgb'] = 0;

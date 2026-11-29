@@ -1,5 +1,17 @@
 # RenoImagineAI feature status
 
+Surface-selection workflow, **29 November**: tap/add-area selection and tile
+outlines stay in **1 Select area** until the user chooses **2 Finish**. Boundary,
+sensitivity, growth and full tile-outline controls belong to Select. Its outline
+tool now uses a polygon icon. Finish supports image pan/zoom without selecting
+another area. New rounded growth follows irregular automatic masks; directional
+arrows remain under Advanced, with Undo/Redo. Growth cannot identify real wall
+boundaries. Opacity is under **Blend with original (advanced)**: it lets the old
+surface show through, while colour choices control lighter/darker finishes.
+New surfaces start at 100% and saved opacity stays intact. Affected paint,
+selection, refinement and saved-page checks pass; static analysis is clean.
+Chrome source: 3d8f7325b5; APK unchanged.
+
 Delete confirmations, **29 November**: room, project and permanent archive
 dialogs show the exact name as selectable text above the confirmation field.
 Copy/paste is supported; confirmation and recovery requirements remain.

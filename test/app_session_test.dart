@@ -475,7 +475,10 @@ void main() {
         tester,
         () =>
             find.byType(LocalPaintScreen).evaluate().isNotEmpty &&
-            find.text('Custom colour').evaluate().isNotEmpty,
+            find
+                .byKey(const ValueKey('surface-finish-paint'))
+                .evaluate()
+                .isNotEmpty,
       );
       final page = tester
           .widgetList<SavedAppPage>(find.byType(SavedAppPage))

@@ -328,7 +328,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
       polygonIndex = null;
       changeWall(wall.copyWith(marks: marks));
       setState(() {
-        if (!adjustExisting) panel = 1;
         showSelection = true;
       });
       if (result.pixels / (result.region.width * result.region.height) > .65) {
@@ -511,6 +510,21 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
     (position.dx / size.width).clamp(0, 1),
     (position.dy / size.height).clamp(0, 1),
   );
+
+  void selectPanel(int next) {
+    setState(() {
+      panel = next;
+      if (next == 1) {
+        polygonIndex = null;
+        fourCornerOutline = false;
+        outlineCorners = [];
+        showSelection = false;
+      }
+    });
+    if (compactControls.hasClients) compactControls.jumpTo(0);
+    if (finishControls.hasClients) finishControls.jumpTo(0);
+  }
+
   void startTileOutline() {
     setState(() {
       panel = 0;
@@ -521,6 +535,38 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
       compare = false;
       showSelection = false;
     });
+  }
+
+  Future<void> growAroundOutline() async {
+    if (busy || selectingWall) return;
+    setState(() => selectingWall = true);
+    try {
+      final marks = <PaintMark>[];
+      for (final mark in wall.marks) {
+        marks.add(
+          mark.region == null
+              ? mark
+              : PaintMark(
+                  mark.kind,
+                  mark.points,
+                  width: mark.width,
+                  region: await compute(
+                    growWallSelection,
+                    WallSelectionGrowthInput(mark.region!, pixels: edgePixels),
+                  ),
+                ),
+        );
+      }
+      if (!mounted) return;
+      changeWall(wall.copyWith(marks: marks));
+      setState(() => showSelection = true);
+    } catch (_) {
+      tell(
+        'The selection could not be grown. Try a smaller amount or add a missed area.',
+      );
+    } finally {
+      if (mounted) setState(() => selectingWall = false);
+    }
   }
 
   void extendEdge({
@@ -578,8 +624,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
       setState(() {
         fourCornerOutline = false;
         outlineCorners = [];
-        panel = 1;
-        showSelection = false;
+        showSelection = true;
       });
       return;
     }
@@ -725,8 +770,8 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                   transformationController: zoom,
                   minScale: 1,
                   maxScale: 6,
-                  panEnabled: tool == _PaintTool.move,
-                  scaleEnabled: tool == _PaintTool.move,
+                  panEnabled: panel == 1 || tool == _PaintTool.move,
+                  scaleEnabled: panel == 1 || tool == _PaintTool.move,
                   child: LayoutBuilder(
                     builder: (context, bounds) {
                       final size = bounds.biggest;
@@ -734,7 +779,8 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                         key: const ValueKey('paint-canvas'),
                         behavior: HitTestBehavior.opaque,
                         onTapUp:
-                            (tool == _PaintTool.polygon ||
+                            panel == 0 &&
+                                (tool == _PaintTool.polygon ||
                                     tool == _PaintTool.automatic) &&
                                 !compare &&
                                 !busy &&
@@ -749,7 +795,8 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                               }
                             : null,
                         onPanStart:
-                            (tool == _PaintTool.brush ||
+                            panel == 0 &&
+                                (tool == _PaintTool.brush ||
                                     tool == _PaintTool.erase) &&
                                 !compare &&
                                 !busy
@@ -759,7 +806,8 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                               })
                             : null,
                         onPanUpdate:
-                            (tool == _PaintTool.brush ||
+                            panel == 0 &&
+                                (tool == _PaintTool.brush ||
                                     tool == _PaintTool.erase) &&
                                 !compare &&
                                 !busy
@@ -780,13 +828,15 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                               }
                             : null,
                         onPanEnd:
-                            (tool == _PaintTool.brush ||
+                            panel == 0 &&
+                                (tool == _PaintTool.brush ||
                                     tool == _PaintTool.erase) &&
                                 !compare
                             ? (_) => endStroke()
                             : null,
                         onPanCancel:
-                            (tool == _PaintTool.brush ||
+                            panel == 0 &&
+                                (tool == _PaintTool.brush ||
                                     tool == _PaintTool.erase) &&
                                 !compare
                             ? () => setState(() => live = [])
@@ -927,7 +977,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
           for (final entry in {0: '1 Select area', 1: '2 Finish'}.entries)
             Expanded(
               child: TextButton(
-                onPressed: () => setState(() => panel = entry.key),
+                onPressed: () => selectPanel(entry.key),
                 child: Text(
                   entry.value,
                   style: TextStyle(
@@ -949,7 +999,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                 Icons.touch_app_outlined,
                 'Tap to select surface',
               ),
-              _PaintTool.polygon: (Icons.polyline_outlined, 'Surface outline'),
+              _PaintTool.polygon: (Icons.pentagon_outlined, 'Surface outline'),
               _PaintTool.brush: (Icons.brush_outlined, 'Paint brush'),
               _PaintTool.erase: (Icons.auto_fix_normal, 'Erase selection'),
               _PaintTool.move: (Icons.pan_tool_outlined, 'Move / zoom'),
@@ -990,7 +1040,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                     ? () => setState(() {
                         fourCornerOutline = false;
                         outlineCorners = [];
-                        panel = 1;
                       })
                     : polygonIndex == null
                     ? null
@@ -1015,6 +1064,8 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
         const Text(
           'Tap a surface and check its boundary. Patterned floors may need the outline tool.',
         ),
+        if (wall.marks.any((mark) => mark.region != null))
+          const Text('Adjust surface boundary'),
         Text('Selection sensitivity ${sensitivity.round()}'),
         Slider(
           key: const ValueKey('surface-sensitivity'),
@@ -1250,7 +1301,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
             ),
           ],
         ),
-      if (panel == 1 && wall.finish != LocalFinish.paint)
+      if (panel == 0 && wall.finish != LocalFinish.paint)
         TextButton.icon(
           onPressed: busy ? null : startTileOutline,
           icon: const Icon(Icons.crop_free),
@@ -1260,7 +1311,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                 : 'Outline full tiled surface',
           ),
         ),
-      if (wall.marks.any((m) => m.region != null))
+      if (panel == 0 && wall.marks.any((m) => m.region != null))
         ExpansionTile(
           key: PageStorageKey('surface-boundary-$selected'),
           maintainState: true,
@@ -1283,33 +1334,49 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
               value: edgePixels.toDouble(),
               onChanged: (v) => setState(() => edgePixels = v.round()),
             ),
-            Wrap(
-              spacing: 4,
+            OutlinedButton.icon(
+              key: const ValueKey('grow-around-outline'),
+              onPressed: growAroundOutline,
+              icon: const Icon(Icons.radio_button_unchecked),
+              label: const Text('Grow around outline'),
+            ),
+            const Text(
+              'Follows the selected shape with rounded growth. It can cross real edges; add a missed patch or erase overspill for local corrections.',
+            ),
+            ExpansionTile(
+              key: PageStorageKey('surface-direction-$selected'),
+              maintainState: true,
+              title: const Text('Directional growth (advanced)'),
               children: [
-                IconButton(
-                  tooltip: 'Extend selection left',
-                  onPressed: () => extendEdge(left: true),
-                  icon: const Icon(Icons.arrow_back),
-                ),
-                IconButton(
-                  tooltip: 'Extend selection up',
-                  onPressed: () => extendEdge(up: true),
-                  icon: const Icon(Icons.arrow_upward),
-                ),
-                IconButton(
-                  tooltip: 'Extend selection all sides',
-                  onPressed: () => extendEdge(all: true),
-                  icon: const Icon(Icons.open_in_full),
-                ),
-                IconButton(
-                  tooltip: 'Extend selection down',
-                  onPressed: () => extendEdge(down: true),
-                  icon: const Icon(Icons.arrow_downward),
-                ),
-                IconButton(
-                  tooltip: 'Extend selection right',
-                  onPressed: () => extendEdge(right: true),
-                  icon: const Icon(Icons.arrow_forward),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    IconButton(
+                      tooltip: 'Extend selection left',
+                      onPressed: () => extendEdge(left: true),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    IconButton(
+                      tooltip: 'Extend selection up',
+                      onPressed: () => extendEdge(up: true),
+                      icon: const Icon(Icons.arrow_upward),
+                    ),
+                    IconButton(
+                      tooltip: 'Extend selection all sides',
+                      onPressed: () => extendEdge(all: true),
+                      icon: const Icon(Icons.open_in_full),
+                    ),
+                    IconButton(
+                      tooltip: 'Extend selection down',
+                      onPressed: () => extendEdge(down: true),
+                      icon: const Icon(Icons.arrow_downward),
+                    ),
+                    IconButton(
+                      tooltip: 'Extend selection right',
+                      onPressed: () => extendEdge(right: true),
+                      icon: const Icon(Icons.arrow_forward),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1335,16 +1402,6 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
             ),
           ],
         ),
-      if (panel == 1 && wall.marks.any((m) => m.region != null))
-        TextButton.icon(
-          onPressed: () => setState(() {
-            panel = 0;
-            tool = _PaintTool.automatic;
-            showSelection = true;
-          }),
-          icon: const Icon(Icons.tune),
-          label: const Text('Adjust surface boundary'),
-        ),
       if (panel == 1 && widget.savedRecipe != null)
         TextButton(
           onPressed: widget.savedRecipe == null
@@ -1356,12 +1413,14 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
           child: const Text('Use saved version colours and selection'),
         ),
       if (panel == 1)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        ExpansionTile(
+          key: PageStorageKey('finish-blending-$selected'),
+          maintainState: true,
+          title: const Text('Blend with original (advanced)'),
           children: [
             Text('Finish opacity ${(wall.coverage * 100).round()}%'),
             const Text(
-              'Strength of the finish, not the size of the selected area.',
+              '100% applies the chosen finish. Lower values let the original surface show through. For a lighter or darker finish, choose a different colour.',
             ),
             Slider(
               key: const ValueKey('finish-opacity-slider'),
@@ -1470,7 +1529,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
             ),
             HelpIcon(
               title: 'Colours & tiles',
-              message: 'Select a wall, floor or splashback and check its boundary. Each surface shows its current finish below its name. In Finish, the selected Paint, Wall tiles or Splashback tiles pill shows the active mode. Select Paint to switch the same area back to paint without clearing its outline or colour. Bathroom/Shower wall tile shortcuts are also available where appropriate. Add a separate surface layer to keep wall and floor choices independent. Changing colour or pattern makes no AI request. Selection uses connected colours and edges; similar surfaces can merge. Use sensitivity, outline or erase for difficult edges and patterned tiles. For patterned splashbacks, Outline full splashback covers the reviewed four-corner area including grout gaps. Grow selected area expands in a chosen direction; Finish opacity changes strength, not area. Tile scale and rotation are approximate visual guidance, not measured installation dimensions or a product catalogue. Delete one surface or all layers, even after reopening. Review and send AI polish saves all local finishes and opens Refine for review. Polish with AI opens the sending confirmation; only confirmed generation uses your paid AI connection. AI may change unselected details. Undo lasts for this editing session. Back keeps your draft; Save version preserves the original and approval. Colours are approximate.',
+              message: 'Use 1 Select area to tap, add missed patches, adjust sensitivity or outline a wall, floor or splashback. Selection stays here until you choose 2 Finish. The polygon icon is Surface outline. Boundary and growth tools stay in Select; rounded growth follows the current mask, while advanced arrows extend it in one direction. Growth does not recognise real wall edges. Add area or erase for local corrections. Outline full splashback fills a reviewed four-corner area including grout gaps. In Finish, each surface shows its current finish below its name and the selected Paint, Wall tiles or Splashback tiles pill shows the active mode. Select Paint to reuse the same area for paint. New surfaces use 100% opacity. Advanced blending lets the original show through; choose another colour for a lighter or darker finish. Saved opacity is retained. Add separate layers for independent surfaces. Changing local finishes makes no AI request. Selection uses connected colours and edges; similar surfaces can merge. Tile scale and rotation are approximate guidance, not measured dimensions or a product catalogue. Delete one or all layers, even after reopening. Review and send AI polish saves local finishes and opens Refine. Polish with AI opens confirmation; only confirmed generation uses your paid AI connection. AI may change unselected details. Undo lasts for this session. Back keeps your draft; Save version preserves the original and approval. Colours are approximate.',
             ),
           ],
         ),
@@ -1531,7 +1590,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                         ? const LinearProgressIndicator()
                         : null,
                   ),
-                  if (selectingWall) const Text('Selecting wall…'),
+                  if (selectingWall) const Text('Updating selection…'),
                   if (busy) const Text('Saving full-resolution paint version…'),
                   Expanded(
                     child: LayoutBuilder(

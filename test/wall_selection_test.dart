@@ -10,6 +10,62 @@ import 'package:renovision_ai/local_paint_screen.dart';
 import 'package:renovision_ai/wall_selection.dart';
 
 void main() {
+  test('rounded growth follows irregular masks, clips edges and preserves the source', () {
+    const width = 12, height = 10;
+    const points = [(0, 0), (4, 2), (4, 3), (4, 4), (5, 4), (6, 4), (11, 9)];
+    final bits = Uint8List((width * height + 7) ~/ 8);
+    for (final (x, y) in points) {
+      final index = y * width + x;
+      bits[index >> 3] |= 1 << (index & 7);
+    }
+    final original = PaintRegion(width: width, height: height, bits: bits);
+    for (final radius in [1, 2, 4]) {
+      final grown = growWallSelection(
+        WallSelectionGrowthInput(original, pixels: radius),
+      );
+      for (var y = 0; y < height; y++) {
+        for (var x = 0; x < width; x++) {
+          final expected = points.any((p) {
+            final dx = x - p.$1, dy = y - p.$2;
+            return dx * dx + dy * dy <= radius * radius;
+          });
+          expect(
+            grown.contains(x, y),
+            expected,
+            reason: '$x,$y, radius $radius',
+          );
+        }
+      }
+      expect(original.bits, orderedEquals(bits));
+      expect(grown.sensitivity, original.sensitivity);
+      expect(
+        PaintRegion.fromMap(grown.toMap()).bits,
+        orderedEquals(grown.bits),
+      );
+    }
+    final empty = PaintRegion(
+      width: width,
+      height: height,
+      bits: Uint8List(bits.length),
+    );
+    expect(
+      growWallSelection(WallSelectionGrowthInput(empty)).bits,
+      orderedEquals(empty.bits),
+    );
+    expect(
+      growWallSelection(WallSelectionGrowthInput(original, pixels: 0)),
+      same(original),
+    );
+    for (final invalid in [-1, 33]) {
+      expect(
+        () => growWallSelection(
+          WallSelectionGrowthInput(original, pixels: invalid),
+        ),
+        throwsArgumentError,
+      );
+    }
+  });
+
   test('extending a selection grows one pixel, clips edges and preserves its source', () {
     final region = PaintRegion(
       width: 5,
@@ -256,14 +312,33 @@ void main() {
       await tester.pump();
       await ready(
         tester,
-        () => find.text('Adjust surface boundary').evaluate().isNotEmpty,
+        () =>
+            find.byKey(const ValueKey('surface-layer-0')).evaluate().isNotEmpty,
       );
       await tester.pump(const Duration(milliseconds: 600));
       await ready(tester, () => saved?.surfaces.length == 1);
+      await quiet(tester);
+      expect(
+        tester.widget<Text>(find.text('1 Select area')).style?.fontWeight,
+        FontWeight.bold,
+      );
       expect(saved!.surfaces.single.marks.single.kind, PaintMarkKind.region);
       final selection = saved!.surfaces.single.marks.single.region!.bits;
+      await tester.scrollUntilVisible(
+        find.text('Grow selected area'),
+        100,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
       await tester.ensureVisible(find.text('Grow selected area'));
       await tester.tap(find.text('Grow selected area'));
+      await quiet(tester);
+      await tester.ensureVisible(find.text('Directional growth (advanced)'));
+      await quiet(tester);
+      await tester.tap(find.text('Directional growth (advanced)'));
       await quiet(tester);
       await Scrollable.ensureVisible(
         tester.element(find.byTooltip('Extend selection all sides')),
@@ -311,6 +386,8 @@ void main() {
         );
       }
 
+      await tester.tap(find.text('2 Finish'));
+      await quiet(tester);
       await colour('#A6B59B');
       await colour('#5070A0');
       expect(saved!.surfaces, hasLength(1));
