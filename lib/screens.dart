@@ -1,5 +1,6 @@
 import 'app_notices.dart';
 import 'app_access_widgets.dart';
+import 'app_access.dart';
 import 'wording_region.dart';
 import 'ai_usage_widgets.dart';
 import 'ai_usage.dart';
@@ -168,7 +169,9 @@ Future<void> startRoomWithPhotos(
     if (context.mounted) {
       notice(
         context,
-        error is ArgumentError
+        error is AccessFailure
+            ? error.message
+            : error is ArgumentError
             ? '${error.message}'
             : 'Room could not be saved. Please try again.',
       );
@@ -595,7 +598,13 @@ class ProjectsTab extends StatelessWidget {
                   title: 'New project',
                   hint: 'For example: Claylands',
                 );
-                if (name != null) await store.createProject(name);
+                if (name != null) {
+                  try {
+                    await store.createProject(name);
+                  } on AccessFailure catch (error) {
+                    if (context.mounted) notice(context, error.message);
+                  }
+                }
               },
               icon: const Icon(Icons.add),
               label: const Text('Create project'),
@@ -1336,7 +1345,11 @@ class SettingsTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AiConnectionSettingsCard(ai: store.ai),
-        AppAccessSettingsCard(access: store.access),
+        AppAccessSettingsCard(
+          access: store.access,
+          projectCount: store.projects.length,
+          roomCount: store.activeRoomCount,
+        ),
         AiDiagnosticsCard(diagnostics: store.ai.diagnostics),
         ?roomSaving,
         WordingRegionSettings(store: store),
@@ -2503,7 +2516,21 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     }
   }
 
+  Future<bool> _checkImageAccess(RenovationRoom room) async {
+    final image = _activeImage(room);
+    if (image == null) return false;
+    try {
+      widget.store.checkRoomEditing(room.id);
+      await widget.store.requireImageFeature(AppFeature.localTools, image);
+      return mounted;
+    } on AccessFailure catch (error) {
+      if (mounted) notice(context, error.message);
+      return false;
+    }
+  }
+
   Future<void> _importResult(RenovationRoom room) async {
+    if (!await _checkImageAccess(room) || !mounted) return;
     final bytes = await pickRoomImage(context);
     if (bytes == null || !mounted) return;
     final title = await askText(
@@ -2532,6 +2559,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     RenovationRoom room, {
     required bool sketch,
   }) async {
+    if (!await _checkImageAccess(room) || !mounted) return;
     final bytes = _activeImage(room);
     if (bytes == null) return;
     final edited = await Navigator.push<Uint8List>(
@@ -2561,6 +2589,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   }
 
   Future<void> _paintRoom(RenovationRoom room, {int initialPanel = 0}) async {
+    if (!await _checkImageAccess(room)) return;
     if (aiPending || !await draft.save() || !mounted) return;
     final active = _activeImage(room);
     if (active == null) return;
@@ -2927,6 +2956,16 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
               footer: const SizedBox.shrink(),
               sections: {
                 FocusSection.room: [
+                  if (widget.store.freeProjectNeedsStandard(room.projectId))
+                    ListTile(
+                      leading: const Icon(Icons.lock_outline),
+                      title: const Text('Project from another installation'),
+                      subtitle: const Text(
+                        'View and export your saved images. Standard is needed to resume editing or AI work.',
+                      ),
+                      onTap: () =>
+                          showAppAccessDetails(context, widget.store.access),
+                    ),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(

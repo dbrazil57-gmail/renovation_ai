@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'store.dart';
+import 'app_access.dart';
+import 'project_transfer_widgets.dart';
 
 class DeleteRoomButton extends StatelessWidget {
   final RenovisionStore store;
@@ -25,6 +27,21 @@ class DeleteRoomButton extends StatelessWidget {
                 const Text(
                   'The room, photos and designs move to Deleted rooms. You can restore them later.',
                 ),
+                if (store.access.permissions.tier == AppTier.free) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Free: deleting this room does not reset your chosen-photo allowance. You can restore this room or reuse the same original photo; a different original needs Standard. Permanent archive cleanup later removes its photos, designs and settings. Save a project copy first if you want a separate backup.',
+                  ),
+                  ExpansionTile(
+                    title: const Text('Save a project copy first (optional)'),
+                    children: [
+                      ProjectFileControls(
+                        store: store,
+                        projectId: room.projectId,
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Text('Type ${room.displayName} to confirm.'),
                 TextField(

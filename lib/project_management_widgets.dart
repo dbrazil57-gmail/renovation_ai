@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'store.dart';
+import 'app_access.dart';
 import 'project_transfer_widgets.dart';
 import 'project_backup.dart';
 import 'protected_backup.dart';
@@ -145,6 +146,10 @@ class ProjectManagementButton extends StatelessWidget {
                 const Text(
                   'Archive hides this project and keeps all rooms, photos and designs. Delete also keeps a recoverable copy in Archived & deleted projects. Export a backup first for a separate safety copy.',
                 ),
+                if (store.access.permissions.tier == AppTier.free)
+                  const Text(
+                    'Free: deleting or archiving does not reset your chosen-photo allowance. A different original photo needs Standard. Permanent cleanup removes the local project and its photos/designs; save a project copy first. Free files reopen for editing on this installation. After reinstalling or moving devices, Standard is needed to resume editing.',
+                  ),
                 ExpansionTile(
                   title: const Text('Save a project copy first (optional)'),
                   children: [

@@ -107,6 +107,12 @@ class ProjectBackup {
         );
       }
       final projectData = _map(root['project']);
+      final installation = projectData['freeInstallationCode'];
+      if (installation != null &&
+          (installation is! String ||
+              !RegExp(r'^[0-9a-f]{32}$').hasMatch(installation))) {
+        throw const FormatException();
+      }
       _record(projectData, 'name');
       final project = RenovationProject.fromMap(projectData);
       final roomData = _list(root['rooms'], 1000).map(_map).toList();

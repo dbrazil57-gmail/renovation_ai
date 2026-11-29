@@ -1,5 +1,33 @@
 # RenoImagineAI next steps
 
+## Free / Standard permissions - 29 November 2026
+
+- [x] Owner chooses permanent limited Free plus paid Standard in the same app.
+  Default limits are one active project/room and one chosen original photo;
+  owner can configure limits in release policy, not an editable user setting.
+- [x] Confirm after discussion: deletion/archive/name/type changes do NOT reset
+  the chosen-photo allowance. Free allows multiple models/concepts/refinements
+  of that photo. No additional feature packs offered at launch.
+- [x] Add signed feature/add-on IDs, independent expiry and quota claims, store
+  guards before AI/provider work, readable locked sections and plan information.
+  Preserve received AI results and existing viewing/export after access expires.
+- [x] Save Free project installation marker. Same installation can reopen;
+  another installation can view/export but needs Standard for creative work.
+  Restore/copy/merge cannot grant a purchased entitlement. No hardware IDs.
+- [x] Add Free deletion warnings and optional backup before room removal.
+  Keep recoverable deletion distinct from permanent cleanup; retain allowance.
+- [x] Disable Android automatic backup and device transfer of private data;
+  a normal uninstall removes private data/keys/allowance. Exported files and
+  gallery originals are outside uninstall; updates retain existing local data.
+- [x] All 515 Flutter tests and static analysis pass. Android manifest/resource
+  tasks pass without packaging an APK. Release web source 552379c0f9 builds and
+  is HTTP-verified at the same localhost:7357. Existing APK checksum is unchanged.
+- [ ] Public release still needs approved Samsung seller route, SDK/products,
+  actual HTTPS receipt verification/recovery, price/renewal terms, production
+  signing and public support/privacy destinations. No paid unlock is live.
+- [ ] Next requested APK: test in-place upgrade and, ONLY on a disposable
+  installation after exporting a backup, uninstall/reinstall behaviour.
+
 ## Samsung account follow-up - 29 November 2026
 
 - [x] Owner reports a personal Developer account is created. Recheck official

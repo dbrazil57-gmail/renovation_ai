@@ -16,6 +16,7 @@ import 'tester_access.dart';
 import 'ai_photo_preparation.dart' show internetPhotos;
 import 'ai_diagnostics.dart';
 import 'design_references.dart';
+import 'app_features.dart';
 export 'ai_model_choices.dart' show AiProvider;
 
 /// Supports a personal internet API key or the development relay. Provider keys
@@ -24,6 +25,8 @@ class AiService extends ChangeNotifier {
   /// Set by the application store. Runs before any billable provider work and
   /// outside provider diagnostics (licence failures are not AI failures).
   Future<void> Function()? creationGuard;
+  Future<void> Function(AppFeature feature, List<Uint8List> inputs)?
+  featureGuard;
   final AiActivity activity = AiActivity();
   final AiDiagnostics diagnostics = AiDiagnostics();
 
@@ -129,6 +132,7 @@ class AiService extends ChangeNotifier {
       connected && isDirect && provider == AiProvider.openai;
   Future<DesignReferences> researchReferences(String query) async {
     await creationGuard?.call();
+    await featureGuard?.call(AppFeature.referenceResearch, const []);
     if (!supportsResearch || activity.active) {
       throw const AiFailure(
         'Connect OpenAI directly and finish any active request before researching.',
@@ -562,6 +566,7 @@ class AiService extends ChangeNotifier {
     void Function(AiStage)? onProgress,
   }) async {
     await creationGuard?.call();
+    await featureGuard?.call(AppFeature.aiDesign, [image, ...supportingImages]);
     return _logged(
       AiOperation.design,
       provider,
@@ -707,6 +712,10 @@ class AiService extends ChangeNotifier {
     void Function(AiStage)? onProgress,
   }) async {
     await creationGuard?.call();
+    await featureGuard?.call(AppFeature.aiAnalysis, [
+      image,
+      ...supportingImages,
+    ]);
     return _logged(
       AiOperation.analysis,
       provider,

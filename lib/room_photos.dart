@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'store.dart';
+import 'app_access.dart';
 import 'room_camera.dart';
 
 bool get supportsRoomCamera => supportsLiveRoomCamera;
@@ -134,7 +135,9 @@ class _RoomPhotosCardState extends State<RoomPhotosCard> {
     } catch (error) {
       if (mounted) {
         setState(
-          () => message = error is ArgumentError
+          () => message = error is AccessFailure
+              ? error.message
+              : error is ArgumentError
               ? '${error.message}'
               : 'Photos could not be added. Existing photos are unchanged.',
         );

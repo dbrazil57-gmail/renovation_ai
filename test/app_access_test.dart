@@ -185,7 +185,7 @@ void main() {
         throwsA(isA<AccessFailure>()),
       );
       fixture.now = fixture.now.add(const Duration(days: 32));
-      expect(access.status, 'Access expired');
+      expect(access.status, 'Free · paid access expired');
       expect(access.grant, isNotNull);
     },
   );

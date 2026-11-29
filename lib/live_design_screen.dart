@@ -452,6 +452,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
       );
       started = true;
       analysisAttempted = true;
+      widget.store.checkAiRoom(roomId!);
       final result = await widget.store.ai.analyse(
         image: widget.store.imageFor(sourceId!)!,
         context: context,

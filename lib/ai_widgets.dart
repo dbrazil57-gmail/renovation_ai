@@ -709,6 +709,7 @@ class _AiEditCardState extends State<AiEditCard>
     late List<AiEditRequest> requests;
     try {
       captured = widget.buildRequest();
+      widget.store.checkAiRoom(captured.roomId);
       final plans = planDesignConcepts(
         prompt: captured.prompt,
         precise: captured.precise || captured.scopedUpdate,

@@ -15,6 +15,7 @@ class AccessFixture {
   late DateTime entitlementExpires;
   int calls = 0, responseStatus = 200;
   bool badGrant = false, failNetwork = false;
+  Map<String, Object?> grantOverrides = {};
   Map<String, dynamic>? lastRequest;
   String? lastToken;
 
@@ -59,9 +60,13 @@ class AccessFixture {
     return 'RV1.$payload.${accessBase64(signature.bytes)}';
   }
 
-  AppAccess create({SecretStore? storage}) => AppAccess(
+  AppAccess create({
+    SecretStore? storage,
+    FreeAccessPolicy freePolicy = FreeAccessPolicy.current,
+  }) => AppAccess(
     configuration: configuration,
     vault: storage ?? vault,
+    freePolicy: freePolicy,
     clock: () => now,
     clientFactory: () => MockClient((request) async {
       calls++;
@@ -91,9 +96,10 @@ class AccessFixture {
       if (responseStatus != 200) return http.Response('{}', responseStatus);
       lastToken = await token(
         lastRequest!['device'] as String,
-        overrides: request.url.path.endsWith('/trial')
-            ? {'plan': 'trial'}
-            : const {},
+        overrides: {
+          if (request.url.path.endsWith('/trial')) 'plan': 'trial',
+          ...grantOverrides,
+        },
       );
       return http.Response(
         jsonEncode({'grant': badGrant ? 'forged' : lastToken}),

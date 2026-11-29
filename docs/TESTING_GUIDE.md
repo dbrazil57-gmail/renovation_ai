@@ -1,5 +1,57 @@
 # Testing and storage reference
 
+## Free Standard and installation acceptance - 29 November 2026
+
+Use disposable records/profile, never clear the owner's Chrome or phone data.
+Private builds remain unrestricted; limited policy uses licensed build mode.
+Changing an address/profile is a separate browser installation. No paid AI is
+needed for automated access/save tests.
+
+1. Free: create one project/room/photo. Try repeated model/concept/refinement
+   requests on it. Additional originals/projects/rooms must be rejected before
+   provider work; no licence errors enter provider diagnostics.
+2. Rename/type-change/delete/archive/permanently clean the chosen project:
+   another original must still be refused. Restore/reuse the same original.
+   Free removal dialogs must explain the retained allowance and offer backup.
+   Recoverable deletion must not claim photos are already permanently lost.
+3. Save a Free project file and reopen in the same installation. Retain all
+   choices, photos and versions. Open it in a disposable new installation:
+   viewing/image export works; editing/analysis/generation needs Standard.
+   Copy/merge must retain origin restrictions; imported data cannot grant access.
+4. Synthetic signed Standard: extra photos/workspaces/research permitted.
+   Expiry/refund/invalid signature/replay/device mismatch must not unlock paid
+   features. Individual add-on expiry and numeric quota claims are tested.
+   Offline paid verification may fall back ONLY to Free quotas. An expired lease
+   refreshes online before paid work. Preserve an AI result received after expiry.
+5. Policy limits can be changed by the owner at build time (projects, rooms,
+   originals); they are not customer-editable settings. Double-tap creation
+   cannot exceed the configured active project/room counts.
+6. Android manifest/resource checks: allowBackup=false; legacy plus cloud and
+   device-transfer exclusions cover root/file/database/sharedpref/external and
+   device-protected domains. Resource/manifest Gradle tasks must compile, no APK
+   packaging required. Real Samsung uninstall/OEM transfer awaits next APK.
+7. Next phone build: install as an UPDATE to preserve work. Only on an emulator
+   or disposable app installation, export a backup then uninstall normally:
+   private data/keys/allowance disappear; gallery/exported documents remain.
+   Reinstall must not automatically restore private records. No owner uninstall
+   or paid purchase was performed by automated tests.
+
+The installation marker/fingerprints are local deterrents, not tamper-proof DRM
+or physical-room verification. No IMEI/serial, hosted Free identity or compulsory
+account is added. Samsung billing/receipt-service end-to-end acceptance remains
+a separate public-release prerequisite.
+
+Verification: all **515 Flutter tests** pass, including 14 new Free/permission/
+installation checks; static analysis is clean. Android
+`:app:processReleaseMainManifest :app:processReleaseResources` succeeds (80 tasks),
+accepting the backup exclusions. Focused live-camera/access checks pass 36 tests.
+No paid AI, actual customer purchase or owner-data reset was used. An initial
+private-build licence-wait regression was corrected before the final full run.
+APK 1.0.21 SHA256 remains
+`D88AA90F898098E983A0EAB78477ABB5008C14F00D20711A95624F70EF57A8D7`.
+Chrome release source **552379c0f9** builds and is HTTP-verified on the existing
+localhost:7357; no owner browser refresh, cache clearing or data reset is done.
+
 About thumbnail follow-up, **29 November**: in Help and Settings, check the About
 row shows only the camera/house symbol inside rounded corners, with clear space
 above, below and inside it. Tiny lettering must be absent; the readable name

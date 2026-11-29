@@ -8,8 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'secret_store.dart';
+import 'app_features.dart';
+export 'app_features.dart';
 
-enum AccessPlan { trial, standard }
+enum AccessPlan { free, trial, standard }
 
 class AccessFailure implements Exception {
   final String message;
@@ -24,12 +26,14 @@ class AccessConfiguration {
   final String mode, audience, issuer;
   final Uri? service;
   final Map<String, SimplePublicKey> verificationKeys;
+  final bool offerStandardTrial;
   const AccessConfiguration({
     this.mode = 'private',
     this.audience = 'renovision',
     this.issuer = 'renovision-access',
     this.service,
     this.verificationKeys = const {},
+    this.offerStandardTrial = false,
   });
 
   factory AccessConfiguration.fromEnvironment() {
@@ -64,6 +68,9 @@ class AccessConfiguration {
       mode: mode,
       service: Uri.tryParse(url),
       verificationKeys: Map.unmodifiable(keys),
+      offerStandardTrial: const bool.fromEnvironment(
+        'RENOVISION_STANDARD_TRIAL',
+      ),
     );
   }
 
@@ -83,6 +90,9 @@ class VerifiedAccess {
   final String licenceId, device;
   final AccessPlan plan;
   final DateTime issued, starts, expires, refreshBy;
+  final Set<String> features;
+  final List<FeatureAddOn> addOns;
+  final int? projectLimit, roomLimit, originalPhotoLimit;
   const VerifiedAccess({
     required this.licenceId,
     required this.device,
@@ -91,6 +101,11 @@ class VerifiedAccess {
     required this.starts,
     required this.expires,
     required this.refreshBy,
+    this.features = const {},
+    this.addOns = const [],
+    this.projectLimit,
+    this.roomLimit,
+    this.originalPhotoLimit,
   });
   bool permits(DateTime now) =>
       !now.isBefore(starts) && now.isBefore(expires) && now.isBefore(refreshBy);
@@ -123,7 +138,7 @@ Future<VerifiedAccess> verifyAccessGrant(
         data['device'] != device ||
         data['licence'] is! String ||
         (data['licence'] as String).isEmpty ||
-        !['trial', 'standard'].contains(data['plan'])) {
+        !['free', 'trial', 'standard'].contains(data['plan'])) {
       throw const FormatException();
     }
     final signature = base64Url.decode(base64Url.normalize(parts[2]));
@@ -142,14 +157,57 @@ Future<VerifiedAccess> verifyAccessGrant(
       return DateTime.fromMillisecondsSinceEpoch(value * 1000, isUtc: true);
     }
 
+    int? limit(String name) {
+      final value = data[name];
+      if (value == null) return null;
+      if (value is! int || value < 0 || value > 100000) {
+        throw const FormatException();
+      }
+      return value;
+    }
+
+    final issued = time('iat');
+    final extras = <FeatureAddOn>[];
+    if (data.containsKey('addOns')) {
+      final items = data['addOns'];
+      if (items is! List || items.length > 32) throw const FormatException();
+      final ids = <String>{};
+      for (final item in items) {
+        if (item is! Map ||
+            !validEntitlementId(item['id']) ||
+            !ids.add(item['id'] as String) ||
+            item['exp'] is! int ||
+            item['exp'] <= 0 ||
+            item['exp'] > 4102444800) {
+          throw const FormatException();
+        }
+        extras.add(
+          FeatureAddOn(
+            id: item['id'] as String,
+            features: parseFeatureIds(item['features']),
+            expires: DateTime.fromMillisecondsSinceEpoch(
+              item['exp'] * 1000,
+              isUtc: true,
+            ),
+          ),
+        );
+      }
+    }
     final grant = VerifiedAccess(
       licenceId: data['licence'] as String,
       device: device,
-      plan: data['plan'] == 'trial' ? AccessPlan.trial : AccessPlan.standard,
-      issued: time('iat'),
+      plan: AccessPlan.values.byName(data['plan'] as String),
+      issued: issued,
       starts: time('nbf'),
       expires: time('exp'),
       refreshBy: time('refreshBy'),
+      features: data.containsKey('features')
+          ? parseFeatureIds(data['features'])
+          : const {},
+      addOns: List.unmodifiable(extras),
+      projectLimit: limit('projectLimit'),
+      roomLimit: limit('roomLimit'),
+      originalPhotoLimit: limit('originalPhotoLimit'),
     );
     if (grant.starts.isAfter(grant.issued) ||
         !grant.expires.isAfter(grant.issued) ||
@@ -174,6 +232,7 @@ class AppAccess extends ChangeNotifier {
   final SecretStore vault;
   final http.Client Function() clientFactory;
   final DateTime Function() clock;
+  final FreeAccessPolicy freePolicy;
   VerifiedAccess? _grant;
   VerifiedAccess? get grant => _grant;
   String? notice;
@@ -189,6 +248,7 @@ class AppAccess extends ChangeNotifier {
     SecretStore? vault,
     http.Client Function()? clientFactory,
     DateTime Function()? clock,
+    this.freePolicy = FreeAccessPolicy.current,
   }) : configuration = configuration ?? AccessConfiguration.fromEnvironment(),
        vault = vault ?? createSecretStore(provider: 'access'),
        clientFactory = clientFactory ?? http.Client.new,
@@ -208,14 +268,101 @@ class AppAccess extends ChangeNotifier {
         _highWater!.subtract(const Duration(minutes: 5)),
       );
   bool get canCreate =>
-      privateBuild ||
+      privateBuild || (hasCurrentGrant && grant!.plan != AccessPlan.free);
+  bool get hasCurrentGrant =>
       (ready &&
-          !clockMovedBack &&
-          grant != null &&
-          !grant!.issued.isAfter(
-            clock().toUtc().add(const Duration(minutes: 5)),
-          ) &&
-          grant!.permits(clock().toUtc()));
+      !clockMovedBack &&
+      grant != null &&
+      !grant!.issued.isAfter(clock().toUtc().add(const Duration(minutes: 5))) &&
+      grant!.permits(clock().toUtc()));
+
+  AppPermissions get freePermissions => AppPermissions(
+    tier: configuration.mode == 'licensed' ? AppTier.free : AppTier.unavailable,
+    features: configuration.mode == 'licensed'
+        ? freeFeatureIds
+        : const {'saved_work'},
+    projectLimit: freePolicy.projectLimit,
+    roomLimit: freePolicy.roomLimit,
+    originalPhotoLimit: freePolicy.originalPhotoLimit,
+  );
+
+  AppPermissions get permissions {
+    if (privateBuild) {
+      return const AppPermissions(tier: AppTier.privateTest, features: {});
+    }
+    if (!hasCurrentGrant) return freePermissions;
+    final current = grant!;
+    final standard = current.plan != AccessPlan.free;
+    final activeAddOns = current.addOns.where(
+      (addOn) => clock().toUtc().isBefore(addOn.expires),
+    );
+    return AppPermissions(
+      tier: switch (current.plan) {
+        AccessPlan.free => AppTier.free,
+        AccessPlan.trial => AppTier.trial,
+        AccessPlan.standard => AppTier.standard,
+      },
+      features: Set.unmodifiable({
+        ...freeFeatureIds,
+        if (standard) ...AppFeature.values.map((feature) => feature.id),
+        ...current.features,
+        for (final addOn in activeAddOns) ...addOn.features,
+      }),
+      addOns: List.unmodifiable(activeAddOns.map((addOn) => addOn.id)),
+      projectLimit:
+          current.projectLimit ?? (standard ? null : freePolicy.projectLimit),
+      roomLimit: current.roomLimit ?? (standard ? null : freePolicy.roomLimit),
+      originalPhotoLimit:
+          current.originalPhotoLimit ??
+          (standard ? null : freePolicy.originalPhotoLimit),
+    );
+  }
+
+  /// A local UI toggle is never an entitlement. Online paid work refreshes its
+  /// authority first; a service outage can fall back only to permanent Free.
+  Future<AppPermissions> requireFeatures(
+    Set<AppFeature> features, {
+    bool online = false,
+  }) async {
+    if (privateBuild) return permissions;
+    await load();
+    var allowed = permissions;
+    if (!privateBuild &&
+        online &&
+        configuration.configured &&
+        grant != null &&
+        !clockMovedBack &&
+        clock().toUtc().isBefore(grant!.expires)) {
+      try {
+        await refresh();
+        allowed = permissions;
+      } on AccessFailure {
+        allowed = freePermissions;
+      }
+    }
+    final denied = features
+        .where((feature) => !allowed.allows(feature))
+        .firstOrNull;
+    if (denied != null) {
+      throw AccessFailure(
+        '${denied.label} requires Standard or an activated add-on. Open App access in Settings. Your saved work stays available.',
+      );
+    }
+    if (!privateBuild &&
+        (allowed.tier == AppTier.standard ||
+            allowed.tier == AppTier.trial ||
+            allowed.addOns.isNotEmpty)) {
+      try {
+        await _persist();
+      } catch (_) {
+        throw const AccessFailure(
+          'App access could not be saved. Check device storage before starting new work.',
+        );
+      }
+    }
+    return allowed;
+  }
+
   String get status => privateBuild
       ? 'Private test build'
       : !ready
@@ -223,11 +370,13 @@ class AppAccess extends ChangeNotifier {
       : clockMovedBack
       ? 'Check device date and restore access'
       : grant == null
-      ? 'Trial or Standard access required'
+      ? permissions.label
       : !clock().toUtc().isBefore(grant!.expires)
-      ? 'Access expired'
+      ? 'Free · paid access expired'
       : !grant!.permits(clock().toUtc())
-      ? 'Connect to refresh access'
+      ? 'Free · connect to refresh paid access'
+      : grant!.plan == AccessPlan.free
+      ? 'Free active'
       : grant!.plan == AccessPlan.trial
       ? 'Trial active'
       : 'Standard active';
@@ -245,6 +394,10 @@ class AppAccess extends ChangeNotifier {
     }
     try {
       if (!configuration.configured) {
+        if (configuration.mode == 'licensed') {
+          notice = 'Free is available. Standard activation and checkout are not configured for this build.';
+          return;
+        }
         throw const AccessFailure(
           'Licensing is not configured for this build. Existing projects can still be opened and exported.',
         );

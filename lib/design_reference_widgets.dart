@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
+import 'app_access.dart';
+import 'app_access_widgets.dart';
 import 'room_features.dart';
 import 'design_references.dart';
 import 'ai_types.dart';
@@ -93,6 +95,7 @@ class _DesignReferenceCardState extends State<DesignReferenceCard> {
     widget.onPending(true);
     var started = false;
     try {
+      widget.store.checkAiRoom(widget.roomId);
       ai.activity.begin(roomId: widget.roomId, operation: 'Reference research');
       started = true;
       pending = await ai.researchReferences(text);
@@ -126,25 +129,34 @@ class _DesignReferenceCardState extends State<DesignReferenceCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextField(
-                  controller: query,
-                  maxLength: 2000,
-                  minLines: 1,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Research query',
+                AppFeatureGate(
+                  access: widget.store.access,
+                  feature: AppFeature.referenceResearch,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        controller: query,
+                        maxLength: 2000,
+                        minLines: 1,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Research query',
+                        ),
+                      ),
+                      FilledButton.tonal(
+                        onPressed: busy || !widget.store.ai.supportsResearch
+                            ? null
+                            : research,
+                        child: const Text('Research current ideas'),
+                      ),
+                      if (!widget.store.ai.supportsResearch)
+                        const Text(
+                          'Optional research currently needs a direct OpenAI connection with a search-capable text model. Image generation still supports the other connected models.',
+                        ),
+                    ],
                   ),
                 ),
-                FilledButton.tonal(
-                  onPressed: busy || !widget.store.ai.supportsResearch
-                      ? null
-                      : research,
-                  child: const Text('Research current ideas'),
-                ),
-                if (!widget.store.ai.supportsResearch)
-                  const Text(
-                    'Optional research currently needs a direct OpenAI connection with a search-capable text model. Image generation still supports the other connected models.',
-                  ),
                 if (busy) const LinearProgressIndicator(),
                 if (message != null) Text(message!),
                 if (pending != null && !busy)

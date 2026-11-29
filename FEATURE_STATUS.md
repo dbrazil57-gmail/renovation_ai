@@ -1,5 +1,29 @@
 # RenoImagineAI feature status
 
+## Free and Standard access preparation - 29 November 2026
+
+One app now supports a permanent Free policy and verified Standard permissions.
+Free defaults: one active project, one active room, one chosen original photo.
+Different models, multiple concepts, refinements, local tools, compare, image
+save/share and project-file save remain included for that photo. Deleting,
+archiving or renaming does not reset its allowance. Limits are owner-configurable.
+Standard adds extra projects/rooms/originals and current-reference research;
+no existing Standard tools are being split into paid add-ons at launch.
+
+Free files carry a random installation marker, preserved by open/copy/merge.
+The original installation can resume editing. Another installation can view and
+export but requires Standard for editing/AI. This is local policy, not strong
+DRM: project JSON is editable, room identity is not physically verified, and
+uninstall/clear-storage can start a new local allowance. No IMEI/serial is used.
+
+Android backup rules now exclude all private data from cloud/device transfer.
+Normal uninstall removes private records/photos/settings/keys; deliberate
+exports, shared/gallery files and provider-held copies remain outside the app.
+Private builds and APK 1.0.21 remain unrestricted. Samsung native checkout,
+hosted verification and real paid products are still NOT implemented/deployed.
+All 515 tests/static analysis pass; native manifest/resource tasks succeed.
+Chrome release source 552379c0f9 is verified on localhost:7357. No new APK.
+
 About list thumbnail, **29 November**: Help/Settings show the camera/house symbol
 alone, with rounded corners and inner spacing. The readable name remains beside
 it. At the owner's request, the tile is now 27px instead of 40px, approximately

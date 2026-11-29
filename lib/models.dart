@@ -28,12 +28,16 @@ class RenovationProject {
   final DateTime created;
   final bool archived, deleted;
 
+  /// Public random installation marker, not a credential or hardware identifier.
+  final String? freeInstallationCode;
+
   RenovationProject({
     required this.id,
     required this.name,
     required this.created,
     this.archived = false,
     this.deleted = false,
+    this.freeInstallationCode,
   });
 
   Map<String, dynamic> toMap() => {
@@ -42,6 +46,8 @@ class RenovationProject {
     'created': created.toIso8601String(),
     if (archived) 'archived': true,
     if (deleted) 'deleted': true,
+    if (freeInstallationCode != null)
+      'freeInstallationCode': freeInstallationCode,
   };
 
   factory RenovationProject.fromMap(Map<dynamic, dynamic> data) =>
@@ -51,6 +57,7 @@ class RenovationProject {
         created: DateTime.parse(data['created'].toString()),
         archived: data['archived'] == true,
         deleted: data['deleted'] == true,
+        freeInstallationCode: data['freeInstallationCode'] as String?,
       );
 }
 

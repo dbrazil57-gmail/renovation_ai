@@ -1,5 +1,24 @@
 # RenoImagineAI
 
+**Free/Standard preparation, 29 November 2026:** one app now has configurable
+Free limits (one active project, one active room, one chosen original photo),
+signed Standard/feature permissions and a Plans & access view. Free can try
+models, multiple concepts and refinements of its chosen photo. Deleting,
+archiving or renaming work does not reset that photo allowance. Free project
+files retain a random installation marker: same-install editing is permitted;
+another installation can view/export but needs Standard to resume editing.
+The marker is a local deterrent, not tamper-proof DRM or a physical-room check.
+Private test builds remain unrestricted; there is no live paid checkout yet.
+All 515 tests and static analysis pass. Chrome source **552379c0f9** is verified
+at the same localhost:7357; Android manifest/resources compile without a new APK.
+
+Android private storage is excluded from automatic backup/device transfer.
+A normal uninstall removes app-private projects/photos/settings/keys and the
+local allowance; exported files and original gallery photos remain separate.
+No APK is rebuilt for this source batch. See the
+[release/setup checklist](docs/GOOGLE_PLAY_RELEASE.md#free-standard-and-optional-features---29-november-2026)
+and [acceptance checks](docs/TESTING_GUIDE.md#free-standard-and-installation-acceptance---29-november-2026).
+
 About thumbnail, **29 November 2026**: Help and Settings use the camera/house
 symbol alone inside a rounded tile, with inset and vertical spacing. The readable
 name stays beside it; the opened About view retains its full named signature.

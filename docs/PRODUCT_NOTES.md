@@ -1,5 +1,44 @@
 # Product and research reference
 
+## Confirmed Free / Standard scope - 29 November 2026
+
+The owner chooses permanent limited Free + paid Standard, one shared app.
+Default Free policy is one active project, one active room and one chosen
+original photo. Multiple provider/model trials, 1/2/3 ideas and refinements of
+that photo are included; BYO provider charges remain separate. Deleting or
+archiving does not reset the chosen-photo allowance (explicitly reconfirmed by
+the owner after discussing the repeat-free-use loophole). Same bytes may be
+reused; renaming/type changes do not make a new photo eligible. Locally created
+versions and manually imported AI-returned designs retain their source lineage;
+this is not semantic verification that a design still depicts the same room.
+
+Standard includes all current tools, more projects/rooms/originals and reference
+research. Recommend no separate add-ons at launch. Future cloud/team/agency or
+true tracked AR features can later be included or separately permissioned; they
+are not current saleable features. Signed entitlement feature IDs, quota claims
+and expiring add-on claims prepare for that without trusting a client toggle.
+Expired Standard retains existing viewing/export and falls back to Free limits.
+Already received AI results are saved even if access expires during the request.
+
+Free project save remains available. A 128-bit random installation marker in
+Free files permits normal same-install reopen. Files from another installation
+remain viewable/exportable but need Standard for editing/AI. The marker is
+public metadata, not an encryption key or hardware identifier. It is editable
+and provides a basic deterrent only. A fresh raw-photo import after uninstall
+can start a fresh allowance; the owner accepts local-only enforcement for now.
+No new mandatory Free login or hosted anti-reinstall ledger is being introduced.
+Paid purchases still require genuine receipt verification and recovery.
+
+Android allowBackup=false plus all-domain exclusions in both legacy rules and
+Android 12+ cloud/device-transfer rules prevent automatic restoration of private
+project/photos/settings/keys/allowance. Updates preserve data. Normal uninstall
+removes private files; gallery originals, chosen document exports, shared copies,
+older cloud backups and AI-provider copies are not remotely erased by the app.
+Users should export work before uninstalling; a different installation needs
+Standard to resume editing a Free file. Chrome browser storage remains separate.
+[Android storage lifecycle](https://developer.android.com/training/data-storage),
+[backup and transfer controls](https://developer.android.com/identity/data/autobackup).
+
 ## Samsung D-U-N-S clarification - 29 November
 
 The owner provides the Android FAQ explicitly requiring Corporate Commercial

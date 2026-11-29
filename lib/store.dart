@@ -21,6 +21,7 @@ import 'wording_region.dart';
 import 'archive_cleanup.dart';
 import 'workspace_layout.dart';
 import 'app_access.dart';
+import 'free_photo_allowance.dart';
 
 /// Stage 1 local-only prototype storage. Photos are kept in a dedicated box.
 /// For production-scale image libraries, move large originals to app-private
@@ -37,6 +38,8 @@ class RenovisionStore extends ChangeNotifier {
   bool _restoringAi = false;
   Future<void> _aiSettingsQueue = Future.value();
   Future<void> _diagnosticQueue = Future.value();
+  Future<void> _workspaceQueue = Future.value();
+  Future<void> _allowanceQueue = Future.value();
   late final ValueNotifier<AppThemeChoice> appearance;
   WorkspaceLayout get workspaceLayout =>
       WorkspaceLayout.fromMap(records.get('settings:workspace_layout'));
@@ -73,11 +76,12 @@ class RenovisionStore extends ChangeNotifier {
   }) : ai = ai ?? AiService(),
        files = files ?? createAppFiles(),
        access = access ?? AppAccess() {
-    this.ai.creationGuard = this.access.privateBuild
+    this.ai.featureGuard = this.access.privateBuild
         ? null
-        : () async {
+        : (feature, inputs) async {
             try {
-              await this.access.requireCreation(online: true);
+              final allowed = await requireFeatures({feature}, online: true);
+              await _claimFreePhotos(inputs, allowed);
             } on AccessFailure catch (error) {
               throw AiFailure(error.message);
             }
@@ -148,6 +152,151 @@ class RenovisionStore extends ChangeNotifier {
   }
 
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}_${_sequence++}';
+
+  int get activeRoomCount =>
+      projects.fold(0, (count, project) => count + roomsFor(project.id).length);
+
+  Future<AppPermissions> requireFeatures(
+    Set<AppFeature> features, {
+    bool online = false,
+    int additionalProjects = 0,
+    int additionalRooms = 0,
+  }) async {
+    final allowed = await access.requireFeatures(features, online: online);
+    if (features.every((feature) => feature == AppFeature.savedWork)) {
+      return allowed;
+    }
+    if ((allowed.projectLimit != null &&
+            projects.length + additionalProjects > allowed.projectLimit!) ||
+        (allowed.roomLimit != null &&
+            activeRoomCount + additionalRooms > allowed.roomLimit!)) {
+      throw AccessFailure(
+        '${allowed.label}: ${allowed.workspaceSummary}. '
+        'Use Standard for additional workspaces, or manage your active projects and rooms. '
+        'Saved and restored work remains available to view and export.',
+      );
+    }
+    return allowed;
+  }
+
+  Future<AppPermissions> requireFeature(
+    AppFeature feature, {
+    bool online = false,
+    int additionalProjects = 0,
+    int additionalRooms = 0,
+  }) => requireFeatures(
+    {feature},
+    online: online,
+    additionalProjects: additionalProjects,
+    additionalRooms: additionalRooms,
+  );
+
+  Future<void> requireImageFeature(AppFeature feature, Uint8List image) async {
+    final allowed = await requireFeature(feature);
+    await _claimFreePhotos([image], allowed);
+  }
+
+  // Serialize quota decisions with writes so double taps cannot create two
+  // Free workspaces. Failed writes do not break subsequent requests.
+  Future<T> _workspaceWrite<T>(Future<T> Function() action) {
+    if (access.privateBuild) return action();
+    final task = _workspaceQueue.then((_) => action());
+    _workspaceQueue = task.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return task;
+  }
+
+  static const _freePhotoKey = 'settings:free_photo_allowance_v1';
+  Future<void> _withPhotoAllowance(void Function(FreePhotoAllowance) action) {
+    final task = _allowanceQueue.then((_) async {
+      final allowance = FreePhotoAllowance.restore(records.get(_freePhotoKey));
+      action(allowance);
+      await records.put(_freePhotoKey, allowance.toMap());
+      await records.flush();
+    });
+    _allowanceQueue = task.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return task;
+  }
+
+  Future<void> _claimFreePhotos(
+    List<Uint8List> inputs,
+    AppPermissions allowed,
+  ) async {
+    if (inputs.isEmpty || allowed.originalPhotoLimit == null) return;
+    try {
+      await _withPhotoAllowance(
+        (allowance) => allowance.claim(inputs, allowed.originalPhotoLimit!),
+      );
+    } on AccessFailure {
+      rethrow;
+    } catch (_) {
+      throw const AccessFailure(
+        'The Free photo allowance could not be saved. Check device storage before starting new work.',
+      );
+    }
+  }
+
+  Future<void> _rememberImportedOrigin(ProjectBackup backup) async {
+    final code = backup.project.freeInstallationCode;
+    if (access.privateBuild || code == null) return;
+    await _withPhotoAllowance((allowance) {
+      if (code != allowance.installationCode) {
+        allowance.foreignPhotos.addAll(
+          backup.photos.values.map(FreePhotoAllowance.fingerprint),
+        );
+      }
+    });
+  }
+
+  bool freeProjectNeedsStandard(String projectId) {
+    final origin = projectById(projectId)?.freeInstallationCode;
+    if (access.permissions.tier != AppTier.free || origin == null) return false;
+    final local = records.get(_freePhotoKey);
+    return local is! Map || local['installationCode'] != origin;
+  }
+
+  void checkRoomEditing(String roomId) {
+    final room = roomById(roomId);
+    if (room != null && freeProjectNeedsStandard(room.projectId)) {
+      throw const AccessFailure(
+        'This Free project belongs to another installation. You can view and export it. Standard is needed to resume editing or AI work.',
+      );
+    }
+  }
+
+  void checkAiRoom(String roomId) {
+    try {
+      checkRoomEditing(roomId);
+    } on AccessFailure catch (error) {
+      throw AiFailure(error.message);
+    }
+  }
+
+  /// A derived version stays usable after deleting its source/room. This ledger
+  /// is installation data, never restored from an editable project document.
+  Future<void> _rememberFreeDerivative(
+    String sourceId,
+    Uint8List result,
+  ) async {
+    if (access.privateBuild || records.get(_freePhotoKey) == null) return;
+    await _withPhotoAllowance((allowance) {
+      final source = imageFor(sourceId);
+      if (source != null) {
+        final hash = FreePhotoAllowance.fingerprint(source);
+        final root = allowance.originals.contains(hash)
+            ? hash
+            : allowance.derivatives[hash];
+        if (root != null) {
+          allowance.derivatives[FreePhotoAllowance.fingerprint(result)] = root;
+        }
+      }
+    });
+  }
 
   String _briefReviewKey(String roomId, bool precise) =>
       'settings:brief_review:$roomId:${precise ? 'precise' : 'design'}';
@@ -592,7 +741,14 @@ class RenovisionStore extends ChangeNotifier {
       images[id] = Uint8List.fromList(bytes);
     }
     return ProjectBackup(
-      project: RenovationProject.fromMap(raw),
+      project: RenovationProject.fromMap({
+        ...raw,
+        if (access.permissions.tier == AppTier.free &&
+            raw['freeInstallationCode'] == null &&
+            records.get(_freePhotoKey) is Map)
+          'freeInstallationCode':
+              (records.get(_freePhotoKey) as Map)['installationCode'],
+      }),
       rooms: rooms,
       designs: designs,
       photos: images,
@@ -603,6 +759,7 @@ class RenovisionStore extends ChangeNotifier {
   /// Conflicts are decided by the UI, never silently overwritten.
   Future<RenovationProject> openBackup(ProjectBackup backup) async {
     final checked = ProjectBackup.decode(backup.encode());
+    await _rememberImportedOrigin(checked);
     final existing = projectById(checked.project.id);
     if (existing != null) {
       if (backupFor(existing.id).contentSignature != checked.contentSignature) {
@@ -670,6 +827,7 @@ class RenovisionStore extends ChangeNotifier {
   }) async {
     // Callers cannot bypass validation by constructing a ProjectBackup directly.
     final validated = ProjectBackup.decode(backup.encode());
+    await _rememberImportedOrigin(validated);
     String recordId(String type) {
       var id = _newId();
       while (records.get('$type:$id') != null) {
@@ -698,6 +856,7 @@ class RenovisionStore extends ChangeNotifier {
         target ??
         RenovationProject(
           id: recordId('project'),
+          freeInstallationCode: validated.project.freeInstallationCode,
           name: projectName == null
               ? uniqueProjectName(
                   '${restoredBaseName.substring(0, restoredBaseName.length.clamp(0, 69))} (restored)',
@@ -818,19 +977,26 @@ class RenovisionStore extends ChangeNotifier {
     return project;
   }
 
-  Future<RenovationProject> createProject(String name) async {
-    if (!access.privateBuild) {
-      await access.requireCreation();
-    }
-    final project = RenovationProject(
-      id: _newId(),
-      name: uniqueProjectName(name),
-      created: DateTime.now(),
-    );
-    await records.put('project:${project.id}', project.toMap());
-    notifyListeners();
-    return project;
-  }
+  Future<RenovationProject> createProject(String name) => _workspaceWrite(
+    () async {
+      final allowed = await requireFeature(
+        AppFeature.workspace,
+        additionalProjects: 1,
+      );
+      if (allowed.tier == AppTier.free) await _withPhotoAllowance((_) {});
+      final project = RenovationProject(
+        id: _newId(),
+        name: uniqueProjectName(name),
+        freeInstallationCode: allowed.tier == AppTier.free
+            ? (records.get(_freePhotoKey) as Map)['installationCode'] as String
+            : null,
+        created: DateTime.now(),
+      );
+      await records.put('project:${project.id}', project.toMap());
+      notifyListeners();
+      return project;
+    },
+  );
 
   Future<RenovationRoom> createRoom({
     required String projectId,
@@ -842,11 +1008,12 @@ class RenovisionStore extends ChangeNotifier {
     List<String> designStyleIds = const [],
     bool guidedSetup = false,
     bool automaticLiveName = false,
-  }) async {
+  }) => _workspaceWrite(() async {
     _validatePalette(colourPaletteId);
-    if (!access.privateBuild) {
-      await access.requireCreation();
-    }
+    final allowed = await requireFeature(
+      AppFeature.workspace,
+      additionalRooms: 1,
+    );
     if (_purgingProjects.contains(projectId) ||
         projectById(projectId) == null) {
       throw StateError('The project is unavailable.');
@@ -859,6 +1026,7 @@ class RenovisionStore extends ChangeNotifier {
       throw ArgumentError('Choose an available design style.');
     }
     _validateRoomPhotos([originalImage, ...additionalImages], existingCount: 0);
+    await _claimFreePhotos([originalImage, ...additionalImages], allowed);
     final photoId = 'photo_${_newId()}';
     final added = <String>[];
     try {
@@ -898,7 +1066,7 @@ class RenovisionStore extends ChangeNotifier {
       }
       rethrow;
     }
-  }
+  });
 
   static const maxRoomPhotos = 6;
   Future<void> saveRoomDraft(
@@ -980,39 +1148,39 @@ class RenovisionStore extends ChangeNotifier {
     }
   }
 
-  Future<List<String>> addRoomPhotos(
-    String roomId,
-    List<Uint8List> images,
-  ) async {
-    final room = roomById(roomId);
-    if (room == null) throw StateError('Room is unavailable.');
-    _validateRoomPhotos(images, existingCount: room.photoIds.length);
-    final ids = <String>[];
-    try {
-      for (final bytes in images) {
-        final id = 'photo_${_newId()}';
-        ids.add(id);
-        await photos.put(id, bytes);
-      }
-      final latest = roomById(roomId)!;
-      if (latest.photoIds.length + ids.length > maxRoomPhotos) {
-        throw StateError('Room photo limit reached.');
-      }
-      await updateRoom(
-        latest.copyWith(
-          additionalPhotoIds: [...latest.additionalPhotoIds, ...ids],
-        ),
-      );
-      return ids;
-    } catch (_) {
-      for (final id in ids) {
+  Future<List<String>> addRoomPhotos(String roomId, List<Uint8List> images) =>
+      _workspaceWrite(() async {
+        final allowed = await requireFeature(AppFeature.workspace);
+        final room = roomById(roomId);
+        if (room == null) throw StateError('Room is unavailable.');
+        _validateRoomPhotos(images, existingCount: room.photoIds.length);
+        await _claimFreePhotos(images, allowed);
+        final ids = <String>[];
         try {
-          await photos.delete(id);
-        } catch (_) {}
-      }
-      rethrow;
-    }
-  }
+          for (final bytes in images) {
+            final id = 'photo_${_newId()}';
+            ids.add(id);
+            await photos.put(id, bytes);
+          }
+          final latest = roomById(roomId)!;
+          if (latest.photoIds.length + ids.length > maxRoomPhotos) {
+            throw StateError('Room photo limit reached.');
+          }
+          await updateRoom(
+            latest.copyWith(
+              additionalPhotoIds: [...latest.additionalPhotoIds, ...ids],
+            ),
+          );
+          return ids;
+        } catch (_) {
+          for (final id in ids) {
+            try {
+              await photos.delete(id);
+            } catch (_) {}
+          }
+          rethrow;
+        }
+      });
 
   Future<void> setPrimaryPhoto(String roomId, String photoId) async {
     final room = roomById(roomId);
@@ -1083,6 +1251,13 @@ class RenovisionStore extends ChangeNotifier {
         projectById(owningRoom.projectId) == null) {
       throw StateError('The project is unavailable.');
     }
+    if (aiProvider == null) {
+      checkRoomEditing(roomId);
+      final allowed = await requireFeature(AppFeature.localTools);
+      final source = imageFor(sourceImageId ?? owningRoom.originalId);
+      if (source == null) throw StateError('The source photo is unavailable.');
+      await _claimFreePhotos([source], allowed);
+    }
     if (paintRecipe != null) {
       final room = roomById(roomId);
       if (room == null ||
@@ -1138,6 +1313,16 @@ class RenovisionStore extends ChangeNotifier {
         }
       }
       rethrow;
+    }
+    // An already received AI image must be retained even if access expires or
+    // allowance bookkeeping fails while the provider is generating it.
+    try {
+      await _rememberFreeDerivative(
+        sourceImageId ?? owningRoom.originalId,
+        image,
+      );
+    } catch (_) {
+      ai.connectionNotice = 'Design saved. Its Free photo history could not be updated; check device storage.';
     }
     notifyListeners();
     return design;

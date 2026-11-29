@@ -7,15 +7,84 @@ import 'package:renovision_ai/app_access.dart';
 import 'package:renovision_ai/app_access_widgets.dart';
 import 'package:renovision_ai/ai_service.dart';
 import 'package:renovision_ai/store.dart';
+import 'package:renovision_ai/room_delete_widgets.dart';
 
 import 'support/access_fixture.dart';
 import 'support/memory_box.dart';
 
 void main() {
-  test('expired work stays readable/exportable and AI is blocked before any provider call', () async {
+  testWidgets(
+    'Free deletion warns that its photo allowance is not reset and offers backup',
+    (tester) async {
+      final store = RenovisionStore(
+        records: MemoryBox(),
+        photos: MemoryBox(),
+        access: AppAccess(
+          configuration: const AccessConfiguration(mode: 'licensed'),
+        ),
+      );
+      final project = await store.createProject('Free home');
+      final room = await store.createRoom(
+        projectId: project.id,
+        name: 'Kitchen',
+        originalImage: Uint8List.fromList([1]),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DeleteRoomButton(store: store, room: room),
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip('Delete room'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('does not reset your chosen-photo'),
+        findsOneWidget,
+      );
+      expect(find.text('Save a project copy first (optional)'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(store.roomsFor(project.id), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+    },
+  );
+
+  testWidgets(
+    'a locked section opens plan information without a fake checkout',
+    (tester) async {
+      final access = AppAccess(
+        configuration: const AccessConfiguration(mode: 'licensed'),
+      );
+      await access.load();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AppFeatureGate(
+              access: access,
+              feature: AppFeature.referenceResearch,
+              child: const Text('Research controls'),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Research controls'), findsNothing);
+      await tester.tap(find.text(AppFeature.referenceResearch.label));
+      await tester.pumpAndSettle();
+      expect(find.text('Plans & access'), findsOneWidget);
+      expect(find.text('Buy Standard'), findsNothing);
+      expect(find.text('Request trial'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      access.dispose();
+    },
+  );
+  test('expired work over Free limits stays readable/exportable and blocks AI before provider calls', () async {
     final records = MemoryBox(), photos = MemoryBox();
     final original = RenovisionStore(records: records, photos: photos);
     final project = await original.createProject('Retained project');
+    await original.createProject('Additional retained project');
     final room = await original.createRoom(
       projectId: project.id,
       name: 'Kitchen',
@@ -114,14 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('App access'));
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Request trial'),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Request trial'), findsNothing);
     expect(
       tester
           .widget<OutlinedButton>(

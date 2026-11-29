@@ -1,5 +1,77 @@
 # RenoImagineAI - store release guide
 
+## Free Standard and optional features - 29 November 2026
+
+The latest approved launch model supersedes the earlier timed-trial proposal:
+**permanent limited Free + paid Standard in one app**, with no separate add-ons
+at launch. Pricing, one-off versus renewal and any optional Standard trial are
+not yet agreed. Private testing remains unrestricted, with no checkout.
+
+| Capability | Free | Standard |
+| --- | --- | --- |
+| Projects / rooms | One active project and one active room | Additional workspaces |
+| Original room photos | One chosen original per installation; deletion/archive does not reset it | Additional originals / angles |
+| BYO AI providers/models, concepts and refinements | Included for the chosen photo, including 2/3 ideas per batch | Included |
+| Crop/markup/paint/tiles/compare/image save and share | Included for eligible work | Included |
+| Project save/open | Same installation can edit; different installation can view/export | Resume/move projects between installations |
+| Current-reference research | Locked section | Included, plus separate AI provider usage |
+| Future feature packs | No packs sold | Existing tools stay included; genuinely new features can later be permissioned |
+
+Limits are release policy: RENOVISION_FREE_PROJECTS, RENOVISION_FREE_ROOMS and
+RENOVISION_FREE_ORIGINAL_PHOTOS default to 1 (clamped 1..100). They are not a user
+preference. Signed grants can separately supply projectLimit, roomLimit and
+originalPhotoLimit. Stable feature IDs map entitlements to capabilities, rather
+than coupling UI sections directly to a particular store SKU.
+
+Free uses local image fingerprints and a random 128-bit installation marker,
+not IMEI/serial or compulsory login. The marker is not secret, cannot prevent
+manual JSON edits/app tampering and does not identify a physical room. Normal
+delete/reopen retains the chosen-photo allowance. Uninstall/clear-storage can
+start a new allowance; the owner accepts this limitation rather than operating
+a hosted Free identity ledger. Free exported files preserve their installation
+marker; another installation can view/export but needs Standard for creative
+work. Already returned AI images are saved despite expiry while generating.
+
+Android private app data is excluded from automatic backup and device transfer.
+Normal uninstall removes private projects/photos/designs/keys/settings/allowance;
+explicit exports, gallery originals, older backups and provider-held copies are
+outside that deletion. App updates retain private data. Real OEM uninstall/
+restore acceptance must use a disposable installation, never owner work.
+[Android storage](https://developer.android.com/training/data-storage),
+[Android backup controls](https://developer.android.com/identity/data/autobackup).
+
+Official setup checklist (links, not new hosted HTML pages):
+
+1. Ask Samsung to confirm the Australian sole-trader route before changing
+   structure: [Seller Portal](https://seller.samsungapps.com/),
+   [Corporate Commercial guide](https://seller.samsungapps.com/getSellerGuide.as#/0301010000),
+   [mandatory Android D-U-N-S FAQ](https://seller.samsungapps.com/getfaq.as#/docs-join-step-android?id=android).
+2. If eligible and genuinely starting a business, check/apply for a sole-trader
+   ABN through [ABR eligibility](https://www.abr.gov.au/business-super-funds-charities/applying-abn/abn-entitlement)
+   and [official ABN application](https://www.abr.gov.au/business-super-funds-charities/applying-abn).
+   Eligible government registration is free; no ABN application was made here.
+3. Obtain D-U-N-S through [Equifax Australia FAQ](https://www.equifax.com.au/DandB-FAQs)
+   and its [Australian request form](https://www.equifax.com.au/DandB-DUNSRequest).
+   It supports sole traders, requires ABN/address evidence and estimates about
+   30 days. Australian service fees and Samsung acceptance remain unconfirmed.
+4. Complete Samsung's Corporate Commercial approval and payout verification.
+   No signup/annual publishing fee is listed in the
+   [Samsung fee FAQ](https://developer.samsung.com/galaxy-store/faq.html).
+   Minimum remittance is an earnings payout threshold, not an upfront charge.
+5. Agree production identity/signing and create the app/product records using
+   [application-registration FAQ](https://seller.samsungapps.com/getfaq.as#/docs-app-add?id=application-registration).
+   Obtain the [official IAP SDK](https://developer.samsung.com/iap/programming-guide/integrate-iap-helper-into-your-app.html)
+   and implement/test real native checkout plus
+   [HTTPS receipt verification](https://developer.samsung.com/iap/programming-guide/samsung-iap-server-api.html).
+6. Confirm prices/renewal/cancellation/recovery, support/privacy URLs, reviewer
+   AI access, final media/legal/signing checks, purchase/refund/expiry acceptance
+   and the [store preparation requirements](https://developer.samsung.com/galaxy-store/prepare.html).
+
+No account registration, SDK download behind login, hosted service, purchase,
+public listing or APK build is completed by this source batch. The current
+private APK is still 1.0.21. Use the detailed matching/review checklist below
+after seller eligibility is resolved.
+
 ## Personal account to Samsung release - 29 November 2026
 
 Owner reports creating a personal Samsung Developer account, then entering
@@ -99,7 +171,7 @@ App/portal alignment after eligibility is established:
 | Display name | RenoImagineAI; use the same approved name in listing and binary. |
 | Android identity | Current private package is com.example.renovision_ai. Agree the final Galaxy Store package and signing approach before uploading a production binary; preserve private installations/data. Samsung recommends a separate package from other stores. |
 | Store app record | Owner supplies the portal Content ID/app record after creation; map it to the agreed package. |
-| Purchase products | Agree trial limits and Standard price/one-off or renewal terms. Register products, then use their exact item IDs in native IAP, the access service and RENOVISION_SAMSUNG_STANDARD_PRODUCT. No real products exist yet. |
+| Purchase products | Permanent limited Free is approved. Agree Standard price/one-off or renewal terms and any optional trial. Register products, then use their exact item IDs in native IAP, the access service and RENOVISION_SAMSUNG_STANDARD_PRODUCT. No real products exist yet. |
 | Official SDK | Obtain the Samsung IAP SDK/integration package through the owner's Samsung login; no login credentials are needed in chat. Implement the missing native adapter and billing permission, then register/test the app/products. |
 | Access service | Host HTTPS receipt/subscription verification, original trial eligibility, one-device/recovery ledger and signed leases; configure public URL/public verification keys in licensed builds. Private signing/API credentials stay on the server. |
 | Listing/review | Confirm support/privacy URLs, final store artwork/copy and reviewer access; test checkout/cancel/restore/refund/expiry without losing project export. |
@@ -359,7 +431,8 @@ No account, product, paid checkout, listing or deployment was created here.
    [official preparation guide](https://developer.samsung.com/galaxy-store/prepare.html).
    Decide production package/signing and an update/data-migration path before
    changing the current private `com.example.renovision_ai` package or certificate.
-2. Agree the trial duration/limits and Standard terms. Owner prefers one active
+2. Latest choice is permanent limited Free plus Standard (see above). Agree any
+   optional Standard trial and Standard terms. Owner prefers one active
    device and is considering monthly expiry; automatic renewal and price are not
    approved. A subscription and a manually renewed pass need different product
    behaviour/disclosures. Both can use one installed app.
@@ -408,7 +481,12 @@ Authority protocol to implement (not a running service):
   trial deployment; do not grant one new trial for every new installation key.
 - 200 response `{grant: "RV1.<payload>.<signature>"}`. Signed payload fields:
   `v=1`, pinned `kid`, `iss=renovision-access`, `aud=renovision`, opaque `licence`,
-  `device`, `plan=trial|standard`, integer UTC `iat`, `nbf`, `exp`, `refreshBy`.
+  `device`, `plan=free|trial|standard`, integer UTC `iat`, `nbf`, `exp`, `refreshBy`.
+  Optional `features` is a unique list of stable feature IDs; optional `addOns`
+  is a list of unique `{id, features, exp}` claims. Expired add-ons grant nothing.
+  Optional nonnegative integer `projectLimit`, `roomLimit`, `originalPhotoLimit`
+  are verified quotas, not client overrides. Free defaults to owner release policy;
+  Standard includes all current capabilities with no plan cap unless signed.
   Sign UTF8 `RV1.<payload>` with the private Ed25519 key. Refresh must preserve
   original entitlement expiry unless a real renewal has been verified. Lease
   cannot exceed expiry or 48 hours from issue. New responses must be freshly

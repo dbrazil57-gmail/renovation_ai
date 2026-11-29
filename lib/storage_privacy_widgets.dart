@@ -53,6 +53,16 @@ class StoragePrivacyCard extends StatelessWidget {
         const Text(
           'Analysis and generation send selected images and your brief to the connected AI after confirmation. Live video stays on the device. Manual AI handoff is also available.',
         ),
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Uninstalling',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const Text(
+            'A normal uninstall removes private projects, photos, designs, settings, saved keys and the local Free allowance. Automatic Android cloud backup and device transfer are disabled. Export a project file first if you want to keep it. Files you export or share, gallery originals and copies held by AI providers are separate and are not deleted by uninstalling.',
+          ),
+        ],
         TextButton.icon(
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: _location));

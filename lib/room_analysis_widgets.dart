@@ -77,6 +77,7 @@ class _RoomAnalysisCardState extends State<RoomAnalysisCard>
     try {
       final request = widget.buildRequest();
       final connectionRevision = widget.store.ai.connectionRevision;
+      widget.store.checkAiRoom(request.roomId);
       final providerLabel = widget.store.ai.providerLabel;
       final confirmed = await showDialog<bool>(
         context: context,
