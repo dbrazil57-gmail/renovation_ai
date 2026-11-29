@@ -12,8 +12,14 @@
 - [x] Owner provides the explicit portal warning: Private Commercial is Watch-only;
   Android needs Corporate Commercial Distribution Seller. Record that Yes opens
   the request process, not proof of approval or individual-business eligibility.
+- [x] Owner supplies Android FAQ: D-U-N-S is mandatory even for free apps, with
+  no conversion bypass. Correct the earlier alternative-document suggestion.
+  Owner has no ABN; verify the free eligible-ABN process and Equifax's direct
+  sole-trader D-U-N-S route (ABN/address evidence, about 30 days; fee unconfirmed).
 - [ ] Owner confirm commercial approval/status and obtain Samsung's answer on
-  Australian individual/sole-trader eligibility and verification documents.
+  accepting an Australian sole trader with an ABN/D-U-N-S under their legal name.
+  Do not plan a D-U-N-S exception. Owner decides whether to pursue business
+  registration after checking eligibility; no application or purchase authorised.
 - [ ] After eligibility, agree production package/signing, trial/product terms,
   obtain the official SDK, register app/product IDs, and implement/test real IAP
   plus HTTPS access verification. No account access, purchase or deployment here.

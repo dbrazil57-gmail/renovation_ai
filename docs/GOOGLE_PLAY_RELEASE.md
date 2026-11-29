@@ -11,6 +11,12 @@ to Watch apps, while Android requires Corporate Commercial Distribution Seller.
 This confirms the Android route; it does not confirm approval of the owner's
 account or Australian individual/sole-trader eligibility. The guide's Yes action
 opens the corporate-request process, followed by D-U-N-S and application details.
+The owner then supplies Samsung's Android FAQ, which explicitly requires D-U-N-S
+for free and paid Android distribution and rules out converting without it.
+This supersedes any earlier suggestion to seek an alternative-document bypass.
+Owner confirms they do not currently have an ABN. The remaining Samsung question
+is acceptance of an Australian sole trader holding D-U-N-S, not a D-U-N-S waiver.
+[Samsung Android FAQ](https://seller.samsungapps.com/getfaq.as#/docs-join-step-android?id=android).
 Rechecked the official preparation/IAP pages and the public corporate/private
 Seller Guide source on 29 November; local source copies are in ignored output.
 
@@ -23,17 +29,30 @@ Owner steps:
 2. Request commercial seller status through the main-page button or Profile >
    Seller Status. This is required even for free Android apps. The detailed
    Android guide routes personal accounts through **Corporate Commercial Seller**
-   and normally requires D-U-N-S verification. The label does not establish
+   and requires D-U-N-S verification. The label does not establish
    whether an Australian individual without an incorporated company is accepted.
 3. Before paying for verification or changing legal structure, use Seller Portal
-   Help > Contact us > Contact us at the Customer Center and ask: "I am an
-   Australian individual developer. Can I publish and sell an Android app under
-   my legal name, without an incorporated company? Can I apply as a sole trader,
-   and which business/ABN and D-U-N-S documents do you require?"
-   A sole-trader/no-D-U-N-S exception is not confirmed. The general preparation
-   page suggests contacting support about alternative documents; the detailed
-   Android guide's normal route still requires D-U-N-S.
-4. After Samsung confirms the correct route, complete identity/business and
+   Help > Contact us > Contact us at the Customer Center and ask whether an
+   Australian sole trader can qualify under their legal name with an ABN and
+   D-U-N-S number, without an incorporated company. Samsung's acceptance of this
+   structure is still unconfirmed. Do not ask for or plan a D-U-N-S exemption;
+   the Android-specific FAQ rules it out despite the general preparation page's
+   broader comments about other verification documents.
+4. If pursuing genuine business activity, check ABN entitlement with the ABR.
+   Eligible sole traders can apply through the Australian Government for free;
+   a hobby alone does not establish entitlement. Equifax's current Australian
+   D-U-N-S FAQ explicitly allows a sole trader using their own name to apply
+   directly, without registering a company name. Its local request form requires
+   an ABN, entity name, address and address evidence; it estimates about 30 days.
+   A legal-name sole-trader ABN does not automatically generate D-U-N-S. Confirm
+   any fees/document requirements with Equifax; no Australian D-U-N-S fee or
+   guaranteed processing date is established here. Do not use the global portal's
+   setup flow for an Australian request: Equifax directs these to its local team.
+   [ABN eligibility](https://www.abr.gov.au/business-super-funds-charities/applying-abn/abn-entitlement),
+   [free government registration](https://business.gov.au/registrations/register-for-an-australian-business-number-abn),
+   [Equifax sole-trader FAQ](https://www.equifax.com.au/DandB-FAQs),
+   [Australian D-U-N-S request](https://www.equifax.com.au/DandB-DUNSRequest).
+5. After Samsung confirms the correct route, complete identity/business and
    payout verification. The guide lists bank account or PayPal; account holder
    and country must match the applicable verified seller records. Enter financial
    and identity documents only in Samsung's portal. RenoImagineAI is an app brand,
@@ -86,8 +105,9 @@ Acceptance is in the [phone test checklist](TESTING_GUIDE.md#requested-apk-1021-
 
 The detailed Seller Portal guide resolves the earlier private/corporate ambiguity:
 for the owner's Australian Android-app situation, registration requires a
-**Corporate Commercial Seller Request**, including D-U-N-S verification on the
-normal path. The guide for private commercial sellers explicitly redirects a
+**Corporate Commercial Seller Request**, including mandatory D-U-N-S verification.
+The Android FAQ supplied on 29 November explicitly excludes a no-D-U-N-S route.
+The guide for private commercial sellers explicitly redirects a
 personal seller wanting to sell an Android app to the corporate request guide.
 A personal Samsung Developer profile, or entering one's name in its company field,
 does not provide Android distribution approval.
@@ -101,11 +121,12 @@ The standard browser extractor only shows the guide shell; anonymous source acce
 was required. No sign-in, application or account data was involved.
 
 This portal category does not establish that Australia requires an incorporated
-company. Acceptance of an Australian individual/sole trader using their legal
-name and any alternate business documents is **not confirmed**. Samsung's broader
+company. Acceptance of an Australian sole trader using their legal name with
+D-U-N-S remains **not confirmed**. Samsung's broader
 [preparation guide](https://developer.samsung.com/galaxy-store/prepare.html) mentions
-asking support about alternative verification when D-U-N-S is unavailable; that
-is not evidence of an exemption for this Android app.
+other verification documents, but the Android-specific FAQ rules out using these
+instead of D-U-N-S for this app. Equifax's Australian sole-trader issuance route
+is now verified above; that does not itself establish Samsung approval.
 
 Before further store-specific investment, the owner should ask Seller Portal
 Help > Contact Us: "I am an Australian individual developer without an incorporated

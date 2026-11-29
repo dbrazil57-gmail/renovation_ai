@@ -1,5 +1,19 @@
 # Product and research reference
 
+## Samsung D-U-N-S clarification - 29 November
+
+The owner provides the Android FAQ explicitly requiring Corporate Commercial
+status and D-U-N-S for free/paid Android distribution, with no no-D-U-N-S route.
+Earlier suggestions to ask about alternative verification documents do not apply
+as a bypass for this Android app. Owner has no ABN. Equifax's Australian FAQ and
+direct request form verify that legal-name sole traders can request D-U-N-S
+locally using an ABN and address evidence, with approximately 30 days published.
+ABN entitlement must reflect genuine enterprise activity; government application
+is free if eligible. Australian D-U-N-S fees and Samsung acceptance of that
+sole-trader structure remain unconfirmed. Do not recommend incorporation solely
+from the portal's corporate label. See the current
+[account steps and primary sources](GOOGLE_PLAY_RELEASE.md#personal-account-to-samsung-release---29-november-2026).
+
 ## Banner symbol only - 29 November
 
 Owner clarifies the duplicate banner wording: remove the tiny embedded words
