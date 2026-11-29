@@ -17,6 +17,23 @@ This supersedes any earlier suggestion to seek an alternative-document bypass.
 Owner confirms they do not currently have an ABN. The remaining Samsung question
 is acceptance of an Australian sole trader holding D-U-N-S, not a D-U-N-S waiver.
 [Samsung Android FAQ](https://seller.samsungapps.com/getfaq.as#/docs-join-step-android?id=android).
+
+Cost/category clarification: Samsung's official Galaxy Store FAQ states there
+is no signup or annual publishing fee. Commercial seller approval is a publisher
+status, not a paid membership. Samsung earns a revenue share on Samsung Checkout
+transactions: the current standard developer share is 80% of net paid-app/item
+sales and 85% of subscription sales, subject to the stated taxes/fees and terms.
+This is separate from any D-U-N-S service cost or bank/currency-conversion fees.
+[Samsung fee/revenue FAQ](https://developer.samsung.com/galaxy-store/faq.html).
+
+An Australian sole trader operates personally, whereas an incorporated company
+is a separate legal entity with ASIC registration, higher administration and an
+annual company review fee. Samsung's Corporate Commercial label is not proof
+that an Australian Pty Ltd must be formed. Equifax's ability to issue D-U-N-S to
+a sole trader is confirmed; Samsung's acceptance/approval of the same structure
+is still unconfirmed. ABN and D-U-N-S do not themselves confer seller approval.
+[Sole-trader structure](https://business.gov.au/planning/business-structures-and-types/business-structures/sole-trader),
+[company structure](https://business.gov.au/planning/business-structures-and-types/business-structures/company).
 Rechecked the official preparation/IAP pages and the public corporate/private
 Seller Guide source on 29 November; local source copies are in ignored output.
 

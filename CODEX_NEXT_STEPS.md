@@ -16,6 +16,10 @@
   no conversion bypass. Correct the earlier alternative-document suggestion.
   Owner has no ABN; verify the free eligible-ABN process and Equifax's direct
   sole-trader D-U-N-S route (ABN/address evidence, about 30 days; fee unconfirmed).
+- [x] Clarify commercial approval is not a paid Samsung membership: official FAQ
+  lists no signup/annual publishing fee and current 80% developer share on net
+  app/item sales, 85% subscriptions. Separate Samsung's category from Australian
+  company incorporation; sole-trader D-U-N-S issuance does not grant approval.
 - [x] Read the linked application-registration FAQ from its public source:
   Android App ID is the APK package name, version/device data are auto-detected,
   store receipts are handled by Samsung and current draft icon/screenshots meet
