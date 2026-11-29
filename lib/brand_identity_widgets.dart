@@ -137,13 +137,13 @@ class AppBrandAboutCard extends StatelessWidget {
     child: ListTile(
       minVerticalPadding: 8,
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         child: ColoredBox(
           color: brandForest,
           child: SizedBox.square(
-            dimension: 40,
+            dimension: 27,
             child: Padding(
-              padding: const EdgeInsets.all(3),
+              padding: const EdgeInsets.all(2),
               child: const ExcludeSemantics(
                 child: CustomPaint(painter: AppBrandGlyphPainter()),
               ),

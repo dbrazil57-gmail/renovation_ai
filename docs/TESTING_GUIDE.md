@@ -5,7 +5,9 @@ row shows only the camera/house symbol inside rounded corners, with clear space
 above, below and inside it. Tiny lettering must be absent; the readable name
 stays beside the thumbnail. Repeat on narrow/enlarged-text screens; opening the
 row must still show the approved full About signature. APK 1.0.21 stays unchanged.
-Source 4f0b5d87dd: 11 focused Help/Settings checks/captures and static analysis
+Size follow-up: the tile is now 27px instead of 40px, with 7px corners and a 2px
+inset; title text, banner and full About dimensions remain unchanged.
+Source 48c72d13ff: 11 focused Help/Settings checks/captures and static analysis
 pass. Actual Help/About captures cover normal phone, narrow enlarged text and
 desktop widths. Private project data and live AI were not used.
 

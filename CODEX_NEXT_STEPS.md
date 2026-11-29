@@ -16,6 +16,10 @@
   no conversion bypass. Correct the earlier alternative-document suggestion.
   Owner has no ABN; verify the free eligible-ABN process and Equifax's direct
   sole-trader D-U-N-S route (ABN/address evidence, about 30 days; fee unconfirmed).
+- [x] Read the linked application-registration FAQ from its public source:
+  Android App ID is the APK package name, version/device data are auto-detected,
+  store receipts are handled by Samsung and current draft icon/screenshots meet
+  the cited media limits. Record these separately from mandatory seller approval.
 - [ ] Owner confirm commercial approval/status and obtain Samsung's answer on
   accepting an Australian sole trader with an ABN/D-U-N-S under their legal name.
   Do not plan a D-U-N-S exception. Owner decides whether to pursue business
@@ -34,6 +38,11 @@
   actual Help rows and About dialogs at 390px, 320px/enlarged text and 1280px.
 - [x] Build and HTTP-verify symbol-only thumbnail source 4f0b5d87dd at the same
   localhost:7357, superseding 7cb809d8c6. No new APK requested.
+- [x] Owner asks for one-third smaller: reduce the tile 40px to 27px, radius 10px
+  to 7px, inset 3px to 2px. Keep the banner, title and full About view unchanged.
+  Pass 11 focused checks/captures and static analysis; inspect phone/enlarged/
+  desktop layouts. Release web source is 48c72d13ff; no new APK requested.
+- [x] HTTP-verify the smaller-thumbnail Chrome build at localhost:7357.
 
 ## Banner-only logo clarification - 29 November 2026
 

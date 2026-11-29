@@ -95,6 +95,20 @@ connecting directly to its provider; the access service manages app entitlement.
 [Samsung IAP registration/integration](https://developer.samsung.com/iap/programming-guide/integrate-iap-helper-into-your-app.html),
 [purchase verification](https://developer.samsung.com/iap/programming-guide/samsung-iap-server-api.html).
 
+Application-registration FAQ supplied by the owner was read through its public
+Docsify Markdown source. It confirms that the Android **App ID is the binary's
+package name**, distinct from the store record's Content ID; version and device/
+SDK information are detected during upload. It also describes Samsung handling
+customer receipts for store purchases, English/default and optional translated
+listing text, and pricing in Country & Price. This does not remove seller/D-U-N-S
+approval requirements or the owner's own accounting obligations.
+Its media section specifies a 512px PNG icon below 1,024KB and 4-8 screenshots,
+320-3,840px with at most 2.3:1 ratio. Our five 390x780 draft screenshots also meet
+the stricter 2:1 limit used in the API reference below; no draft media change is
+needed for that difference. Some FAQ entries concern legacy platforms/SDKs, so
+they are not evidence of current target-API or SDK requirements for this build.
+[Application-registration FAQ](https://seller.samsungapps.com/getfaq.as#/docs-app-add?id=application-registration).
+
 Private test package **1.0.21+22** (28 November) includes the current approved
 branding and app changes. It retains the existing development signing/app ID for
 safe updates and has no software expiry. It is a phone-test APK, not the final
