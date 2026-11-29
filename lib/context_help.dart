@@ -8,6 +8,51 @@ class HelpSection {
   const HelpSection(this.heading, this.text);
 }
 
+/// Shared readable content for information dialogs, including saved details.
+class HelpContent extends StatelessWidget {
+  final String message;
+  final List<HelpSection> sections;
+  const HelpContent({super.key, this.message = '', this.sections = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    final bodyStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(fontSize: 13, height: 1.45);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (sections.isEmpty)
+          for (final paragraph
+              in message
+                  .split(RegExp(r'\n\s*\n'))
+                  .where((p) => p.trim().isNotEmpty))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SelectableText(paragraph, style: bodyStyle),
+            ),
+        for (final section in sections) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              section.heading,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final paragraph in section.text.split(RegExp(r'\n\s*\n')))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SelectableText(paragraph, style: bodyStyle),
+            ),
+          const SizedBox(height: 4),
+        ],
+      ],
+    );
+  }
+}
+
 Future<void> showContextHelp(
   BuildContext context, {
   required String title,
@@ -25,36 +70,7 @@ Future<void> showContextHelp(
           ?.copyWith(fontWeight: FontWeight.bold),
       content: SizedBox(
         width: 560,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (sections.isEmpty)
-              for (final paragraph in message.split(RegExp(r'\n\s*\n')))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SelectableText(
-                    paragraph,
-                    style: Theme.of(dialogContext).textTheme.bodySmall
-                        ?.copyWith(fontSize: 13, height: 1.45),
-                  ),
-                ),
-            for (final section in sections) ...[
-              Text(
-                section.heading,
-                style: Theme.of(dialogContext).textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              SelectableText(
-                section.text,
-                style: Theme.of(dialogContext).textTheme.bodySmall
-                    ?.copyWith(fontSize: 13, height: 1.45),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ],
-        ),
+        child: HelpContent(message: message, sections: sections),
       ),
       actions: [
         if (feedback != null)
@@ -121,11 +137,13 @@ class HelpIcon extends StatelessWidget {
 class HelpHeading extends StatelessWidget {
   final String title;
   final String message;
+  final List<HelpSection> sections;
   final TextStyle? style;
   const HelpHeading({
     super.key,
     required this.title,
     required this.message,
+    this.sections = const [],
     this.style,
   });
   @override
@@ -137,7 +155,7 @@ class HelpHeading extends StatelessWidget {
           style: style ?? Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      HelpIcon(title: title, message: message),
+      HelpIcon(title: title, message: message, sections: sections),
     ],
   );
 }

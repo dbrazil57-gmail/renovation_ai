@@ -1,5 +1,13 @@
 # RenoImagineAI
 
+**Consistent information panels, 29 November:** Help and information icons now
+use short headed sections, selectable 13-point body text and shorter hover hints.
+This includes navigation, saving, styles, AI/key/cost details, saved designs,
+privacy, plans and brief review. Toolbar and More tools show the same content;
+tier-test information also opens on a phone tap. Main 125-check and 58-check
+follow-up suites pass, plus two visual phone checks and static analysis. Chrome
+source **e9a0ed5890**; existing data and APK are unchanged.
+
 **Shorter design names, 29 November:** new AI results start with the room type,
 for example **Kitchen concept · 2/2 · Australian**, **Kitchen update** or
 **Kitchen correction**. Live results retain a Live marker. Existing saved names

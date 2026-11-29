@@ -19,6 +19,7 @@ import 'store.dart';
 import 'image_viewer.dart';
 import 'design_delete_widgets.dart';
 import 'screen_toolbar.dart';
+import 'context_help.dart';
 import 'room_save_widgets.dart';
 import 'brief_readiness.dart';
 import 'app_session.dart';
@@ -507,7 +508,25 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
                     ScreenTool.help(
                       context,
                       title: 'Room setup tools',
-                      message: 'The four steps help you start a new room; you can open the workspace at any step without analysing or generating first. Tap a saved design to open its paint, crop, markup and refinement tools. Rooms with saved designs reopen in the workspace; unfinished rooms without designs resume their saved step. Guided room setup reopens the steps when needed. Home saves progress and returns to Projects in the current workspace. Save keeps a complete project file. The top arrow leaves setup; bottom Back and Continue change steps. More tools includes Rooms & spaces and Finish later.',
+                      message: 'Start a room in four steps or open its workspace. Tap for navigation and saving.',
+                      sections: const [
+                        HelpSection(
+                          'Setup or workspace',
+                          'Open the workspace at any step without analysing or generating first. Tap a saved design for paint, crop, markup and refinement tools.',
+                        ),
+                        HelpSection(
+                          'Return to your work',
+                          'Rooms with designs reopen in the workspace. Unfinished rooms without designs resume their saved step. Guided room setup reopens the steps when needed.',
+                        ),
+                        HelpSection(
+                          'Move between screens',
+                          'The top arrow leaves setup. Bottom Back and Continue change steps. Home saves progress and returns to Projects in the current workspace. More tools includes Rooms & spaces and Finish later.',
+                        ),
+                        HelpSection(
+                          'Keep a project file',
+                          'Save writes a complete portable project file.',
+                        ),
+                      ],
                     ),
                   ],
                 ),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:renovision_ai/context_help.dart';
+import 'package:renovision_ai/screen_toolbar.dart';
 import 'package:renovision_ai/file_transfer.dart';
 import 'package:renovision_ai/project_transfer_widgets.dart';
 import 'package:renovision_ai/room_save_widgets.dart';
@@ -31,6 +32,98 @@ class HelpFiles implements AppFiles {
 }
 
 void main() {
+  for (final width in [320.0, 1000.0]) {
+    for (final overflow in [false, true]) {
+      testWidgets(
+        'sectioned help works through ${overflow ? 'overflow menu' : 'toolbar icon'} at width $width with enlarged text',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = Size(width, 568);
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+          var unrelatedActions = 0;
+          await tester.pumpWidget(
+            MaterialApp(
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.7)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ScreenToolbar(
+                    tools: [
+                      if (overflow)
+                        for (final action in [
+                          ScreenAction.save,
+                          ScreenAction.undo,
+                          ScreenAction.redo,
+                          ScreenAction.reset,
+                          ScreenAction.zoomOut,
+                          ScreenAction.zoomIn,
+                          ScreenAction.settings,
+                        ])
+                          ScreenTool(
+                            action,
+                            label: action.name,
+                            onPressed: () => unrelatedActions++,
+                          ),
+                      ScreenTool.help(
+                        context,
+                        title: 'Project help',
+                        message: 'Short hover summary.',
+                        sections: const [
+                          HelpSection(
+                            'Saving locally',
+                            'Room choices save on this device. Project files provide a portable copy.',
+                          ),
+                          HelpSection(
+                            'Keys stay separate',
+                            'Provider keys are not included in a project file.',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          if (overflow) {
+            await tester.tap(find.byTooltip('More tools'));
+            await tester.pumpAndSettle();
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'The overflow menu must fit enlarged text.',
+            );
+            await tester.ensureVisible(find.text('Help'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Help'));
+          } else {
+            await tester.tap(find.byType(HelpIcon));
+          }
+          await tester.pumpAndSettle();
+          expect(find.text('Saving locally'), findsOneWidget);
+          expect(find.text('Keys stay separate'), findsOneWidget);
+          expect(find.text('Short hover summary.'), findsNothing);
+          expect(
+            tester
+                .widgetList<SelectableText>(find.byType(SelectableText))
+                .every((paragraph) => paragraph.style?.fontSize == 13),
+            isTrue,
+          );
+          expect(unrelatedActions, 0);
+          await tester.tap(find.text('Close'));
+          await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
   const message =
       'A project file includes rooms, photos and designs. Your API key stays separate.';
   testWidgets(
@@ -189,6 +282,8 @@ void main() {
       );
       expect(files.writes, 0);
       expect(store.projects.single.id, project.id);
+      expect(find.text('What the file contains'), findsOneWidget);
+      expect(find.text('Saving and reopening'), findsOneWidget);
     },
   );
   testWidgets(

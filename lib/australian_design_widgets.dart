@@ -17,7 +17,21 @@ class AustralianDesignControls extends StatelessWidget {
     children: [
       const HelpHeading(
         title: 'Local setting',
-        message: 'Only enable this location context for a property in Australia. Australian styling can be used anywhere and does not select a country. If useful, choose the actual climate and broad conditions such as coastal wind, sun or shade. No GPS or address is needed. Native to Australia does not mean suitable everywhere. This is visual guidance, not a verified planting plan. Focused corrections stay limited to their requested change.',
+        message: 'Optional Australian property context. Tap for climate, planting and styling guidance.',
+        sections: [
+          HelpSection(
+            'Property or style?',
+            'Enable location context only for a property in Australia. Australian styling can be used anywhere and does not select a country.',
+          ),
+          HelpSection(
+            'Climate and conditions',
+            'Choose the actual climate and broad conditions such as wind, sun or shade. No GPS or address is needed.',
+          ),
+          HelpSection(
+            'Planting guidance',
+            'Native to Australia does not mean suitable everywhere. Suggestions are visual guidance, not a verified planting plan. Focused corrections stay limited to the requested change.',
+          ),
+        ],
       ),
       const SizedBox(height: 8),
       DropdownButtonFormField<String>(

@@ -8,6 +8,7 @@ import 'app_access.dart';
 import 'main.dart' show RenovisionApp;
 import 'secret_store.dart';
 import 'store.dart';
+import 'context_help.dart';
 
 /// These boxes never contain the owner's normal projects or installation state.
 /// Tier preferences cannot activate simulation in a licensed/store build.
@@ -142,9 +143,23 @@ class _TierTestControlsState extends State<TierTestControls> {
                   const Icon(Icons.science_outlined, size: 20),
                   const SizedBox(width: 8),
                   const Expanded(child: Text('Tier testing · private build')),
-                  const Tooltip(
-                    message: 'Free and Standard use a separate local test workspace. Off returns to your normal projects. Test projects are kept between visits. This simulates feature access, not purchases, expiry or refunds. AI requests still use your key and cost money.',
-                    child: Icon(Icons.info_outline, size: 20),
+                  const HelpIcon(
+                    title: 'Tier testing',
+                    message: 'Try Free and Standard in a separate workspace. Tap for testing and AI charges.',
+                    sections: [
+                      HelpSection(
+                        'Separate test workspace',
+                        'Free and Standard share separate test projects kept between visits. Off returns to normal projects.',
+                      ),
+                      HelpSection(
+                        'What is simulated',
+                        'This tests feature access, not purchases, expiry or refunds.',
+                      ),
+                      HelpSection(
+                        'AI charges still apply',
+                        'AI requests use your key and cost money.',
+                      ),
+                    ],
                   ),
                 ],
               ),

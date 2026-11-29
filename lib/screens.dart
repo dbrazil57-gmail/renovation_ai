@@ -405,9 +405,41 @@ class _AppShellState extends State<AppShell> {
                   context,
                   title: ['Projects', 'Explore ideas', 'Library'][selected],
                   message: [
-                    'Create or open a project, then add rooms and photos. Project files include saved designs and choices; AI credentials stay on this device.',
-                    'Browse sample designs or import your own room photos to start. Saved design ideas can be reviewed and compared in their room workspace.',
-                    'Favourite designs appear here. Tap a design to open its room, or its thumbnail to view full screen.',
+                    'Create or open a project. Tap for rooms, project files and saving.',
+                    'Browse samples or start from your photos. Tap for exploring ideas.',
+                    'View favourite designs. Tap for opening a room or its image.',
+                  ][selected],
+                  sections: const [
+                    [
+                      HelpSection(
+                        'Start a project',
+                        'Create or open a project, then add rooms and photos.',
+                      ),
+                      HelpSection(
+                        'Saved work',
+                        'Project files include saved designs and choices. AI credentials stay on this device.',
+                      ),
+                    ],
+                    [
+                      HelpSection(
+                        'Find inspiration',
+                        'Browse sample designs or import your own room photos.',
+                      ),
+                      HelpSection(
+                        'Review ideas',
+                        'Open the room workspace to compare and refine saved designs.',
+                      ),
+                    ],
+                    [
+                      HelpSection(
+                        'Your favourites',
+                        'Favourite designs appear here.',
+                      ),
+                      HelpSection(
+                        'Open a design',
+                        'Tap a design to open its room, or its thumbnail to view the image full screen.',
+                      ),
+                    ],
                   ][selected],
                 ),
               ],
@@ -629,8 +661,23 @@ class ProjectsTab extends StatelessWidget {
         const SizedBox(height: 14),
         HelpHeading(
           title: 'Saved projects',
-          message:
-              'Tap a project below to open work already saved on this device. Your photos, designs and decisions stay with it.\n\nOpen project file loads a saved .renovision.json file with its rooms, photos and design choices. Restore a separate backup copy from Settings. AI credentials stay on this device.\n\n${kIsWeb ? 'Keep using the same browser address/profile (http://localhost:7357 for local testing) to see the same saved projects.' : 'Install app updates over the existing app to keep your local work.'}',
+          message: 'Open saved work or a project file. Tap for storage and reopening guidance.',
+          sections: [
+            const HelpSection(
+              'Open saved work',
+              'Tap a project below. Your photos, designs and decisions stay with it.',
+            ),
+            const HelpSection(
+              'Open a file',
+              'Open project file loads a saved .renovision.json file with its rooms, photos and choices. Restore a separate backup copy from Settings. AI credentials stay on this device.',
+            ),
+            HelpSection(
+              'Keep your local work',
+              kIsWeb
+                  ? 'Use the same browser address and profile to see the same projects. Local testing uses http://localhost:7357.'
+                  : 'Install app updates over the existing app to keep local work.',
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -837,7 +884,21 @@ class ProjectScreen extends StatelessWidget {
               ScreenTool.help(
                 context,
                 title: 'Project tools',
-                message: 'Rooms, original photos and saved designs are kept on this device. You do not need to save again just to open a project. Use Save for a portable project file or to update a linked file. Settings contains saving and AI options. Rename changes the project name without changing rooms or images.',
+                message: 'Open rooms, save a project file or rename the project. Tap for project tools.',
+                sections: const [
+                  HelpSection(
+                    'Work already saved',
+                    'Rooms, original photos and saved designs are kept on this device. You do not need to save again just to open a project.',
+                  ),
+                  HelpSection(
+                    'Save a file',
+                    'Use Save for a portable project file or to update a linked file. Settings contains saving and AI options.',
+                  ),
+                  HelpSection(
+                    'Rename',
+                    'Change the project name without changing its rooms or images.',
+                  ),
+                ],
               ),
             ],
           ),
@@ -1404,7 +1465,17 @@ Widget settingsPage(
               ScreenTool.help(
                 context,
                 title: 'Settings',
-                message: 'Manage saving, project files and the AI connection. Changes save on this device. Project files keep rooms and images, but do not contain your API key.',
+                message: 'Manage local settings, saving and AI. Tap for what is stored separately.',
+                sections: const [
+                  HelpSection(
+                    'Device settings',
+                    'Manage saving, project files and the AI connection. Changes save on this device.',
+                  ),
+                  HelpSection(
+                    'Projects and keys',
+                    'Project files keep rooms and images. Your API key is stored separately and is not included in them.',
+                  ),
+                ],
               ),
             ],
           ),
@@ -2923,7 +2994,21 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                     ScreenTool.help(
                       context,
                       title: 'Room tools',
-                      message: 'Drag the divider between the image and options to resize the workspace. Double-tap it to reset. On wide screens, drag left or right. The Home icon returns to Projects after saving pending room choices. Save writes a project file. Guided setup walks through room choices. Room settings holds saving and AI options. Rooms & spaces and other extra tools are under More tools.',
+                      message: 'Resize the workspace or move between rooms and projects. Tap for room tools.',
+                      sections: const [
+                        HelpSection(
+                          'Resize the view',
+                          'Drag the divider between image and options. Double-tap to reset. On wide screens, drag left or right.',
+                        ),
+                        HelpSection(
+                          'Home and saving',
+                          'Home saves pending room choices, then returns to Projects. Save writes a project file.',
+                        ),
+                        HelpSection(
+                          'Setup and settings',
+                          'Guided setup walks through room choices. Room settings contains saving and AI options. More tools includes Rooms & spaces and extra actions.',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -3394,7 +3479,21 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                     children: [
                       const HelpHeading(
                         title: 'AI instructions',
-                        message: 'Whole-room renovation coordinates your goal, style, palette and Keep / Replace choices. Describe what should change and what must stay, then review the brief before generating.\n\nPrecise correction uses one narrow instruction on the selected Working from image. Your whole-room brief and style choices stay saved separately and are not reapplied. Explicit Keep choices still apply, and you can generate without analysing again.\n\nCrop and markup are visual references, not enforced masks. Review the returned image: AI can change details outside the requested area.',
+                        message: 'Describe a new design or a focused correction. Tap for instruction modes and limits.',
+                        sections: [
+                          HelpSection(
+                            'Whole-room design',
+                            'Coordinate your goal, style, palette and Keep / Replace choices. Describe what should change and stay, then review the brief.',
+                          ),
+                          HelpSection(
+                            'Precise correction',
+                            'Give one narrow instruction for the Working from image. The saved whole-room brief and styles are not reapplied. Explicit Keep choices still apply; analysing again is optional.',
+                          ),
+                          HelpSection(
+                            'Review the result',
+                            'Crop and markup are visual references, not enforced masks. AI can change details outside the requested area.',
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
 
@@ -3443,7 +3542,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                           ),
                           const HelpIcon(
                             title: 'Manual AI handoff',
-                            message: 'Copy the prepared prompt into another AI app that supports image editing. Attach the working photo and selected supporting views yourself, then import its result. Copying does not connect a provider or make an API request.',
+                            message: 'Copy a prompt and attach photos in another AI app. Tap for manual handoff steps.',
+                            sections: [
+                              HelpSection(
+                                'Copy and attach',
+                                'Copy the prepared prompt into an AI app that supports image editing. Attach the working photo and selected supporting views yourself.',
+                              ),
+                              HelpSection(
+                                'Bring the result back',
+                                'Import the generated image here. Copying alone does not connect a provider or make an API request.',
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -3465,7 +3574,21 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                   const SizedBox(height: 8),
                   const HelpHeading(
                     title: 'Version history',
-                    message: 'Passed ideas stay in history. Use the review menu to return them to Explore or delete an unwanted design. Deleted designs below lets you restore it. Favourites and baseline approval are separate choices. Deleting a design keeps a recoverable copy and its source history.',
+                    message: 'Review, favourite, restore or delete design versions. Tap for history controls.',
+                    sections: [
+                      HelpSection(
+                        'Review ideas',
+                        'Passed ideas stay in history. Use the review menu to return one to Explore.',
+                      ),
+                      HelpSection(
+                        'Favourites and approval',
+                        'Favourites and baseline approval are separate choices.',
+                      ),
+                      HelpSection(
+                        'Delete or restore',
+                        'Delete an unwanted design from its controls. Deleted designs keeps a recoverable copy and source history so you can restore it.',
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   const SizedBox(height: 10),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import 'screen_toolbar.dart';
+import 'context_help.dart';
 import 'creation_export_widgets.dart';
 import 'app_session.dart';
 
@@ -197,7 +198,25 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                 ScreenTool.help(
                   context,
                   title: 'Image viewer',
-                  message: 'Pinch or use the zoom buttons, then drag to pan. Fit image resets the view. Double-tap zooms or fits. Enable Android Auto rotate and turn your phone sideways for a wider view. Save image exports a copy to Gallery on modern Android, or Downloads in Chrome. Share creation opens device sharing where supported. Only the image is exported; project settings and API keys stay separate.',
+                  message: 'Zoom, rotate, save or share this image. Tap for the viewer controls.',
+                  sections: const [
+                    HelpSection(
+                      'Zoom and move',
+                      'Pinch or use the zoom buttons, then drag to pan. Fit image resets the view. Double-tap zooms or fits.',
+                    ),
+                    HelpSection(
+                      'Wider phone view',
+                      'Enable Android Auto rotate, then turn the phone sideways.',
+                    ),
+                    HelpSection(
+                      'Save or share',
+                      'Save image exports a copy to Gallery on modern Android or Downloads in Chrome. Share creation opens device sharing where supported.',
+                    ),
+                    HelpSection(
+                      'What is exported',
+                      'Only the image is exported. Project settings and API keys stay separate.',
+                    ),
+                  ],
                 ),
               ],
             ),

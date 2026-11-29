@@ -17,21 +17,43 @@ class AiUsageSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = usage;
-    final details = [
-      if (model != null) 'Model: $model',
+    final sections = [
+      if (model != null) HelpSection('Model', model!),
       if (value != null)
-        '${value.inputTokens} input tokens (prompt and photos) · ${value.outputTokens} output tokens',
-      if (value?.estimatedInputUsd != null)
-        'Prompt and photo input: ${AiUsage.money(value!.estimatedInputUsd!)}',
-      if (value?.estimatedOutputUsd != null)
-        'Result output: ${AiUsage.money(value!.estimatedOutputUsd!)}',
-      if (value?.estimatedUsd != null)
-        'Estimated request total: ${AiUsage.money(value!.estimatedUsd!)}',
-      if (value?.estimatedUsd != null)
-        'Standard USD rates checked ${value!.ratesDate}. This includes the input and output for this request, not only the text prompt.',
-      if (value?.estimatedUsd == null) 'A dollar estimate is unavailable for this result. Usage may not have been returned, or its model/pricing details are not supported. Older results cannot be priced retrospectively without their usage.',
-      'An estimate is not an invoice or remaining provider balance. Account credits, discounts, taxes, exchange rates and other requests can change your bill. The Settings image budget tracks image requests; analysis costs are shown separately here.',
-    ].join('\n\n');
+        HelpSection(
+          'Token usage',
+          '${value.inputTokens} input tokens (prompt and photos) · ${value.outputTokens} output tokens',
+        ),
+      if (value?.estimatedUsd != null) ...[
+        HelpSection(
+          'Estimated request cost',
+          [
+            if (value?.estimatedInputUsd != null)
+              'Prompt and photo input: ${AiUsage.money(value!.estimatedInputUsd!)}',
+            if (value?.estimatedOutputUsd != null)
+              'Result output: ${AiUsage.money(value!.estimatedOutputUsd!)}',
+            'Estimated request total: ${AiUsage.money(value!.estimatedUsd!)}',
+          ].join('\n'),
+        ),
+        HelpSection(
+          'How it is calculated',
+          'Standard USD rates checked ${value.ratesDate}. Includes input and output for this request, not only the text prompt.',
+        ),
+      ] else
+        const HelpSection(
+          'Cost unavailable',
+          'Usage may not have been returned, or this model or pricing is not supported. Older results cannot be priced retrospectively without their usage.',
+        ),
+      const HelpSection(
+        'Provider billing',
+        'An estimate is not an invoice or remaining provider balance. Credits, discounts, taxes, exchange rates and other requests can change the bill.',
+      ),
+      const HelpSection(
+        'App budget',
+        'The Settings image budget tracks image requests. Analysis costs are shown separately here.',
+      ),
+    ];
+    const details = 'View request usage, estimated cost and billing limits.';
     return Tooltip(
       message: details,
       child: InkWell(
@@ -39,6 +61,7 @@ class AiUsageSummary extends StatelessWidget {
           context,
           title: '$operation cost',
           message: details,
+          sections: sections,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),

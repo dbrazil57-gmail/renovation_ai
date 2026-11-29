@@ -477,8 +477,19 @@ class _ProjectFileControlsState extends State<ProjectFileControls> {
             HelpHeading(
               title: 'Project file',
               style: Theme.of(context).textTheme.titleMedium,
-              message:
-                  'One file contains all rooms, original photos, designs and their saved instructions and choices. Keep it private. AI connection credentials are stored separately on this device.\n\n${kIsWeb ? 'Chrome can update a file you choose while it is open here. After restarting the app, use Open project to reconnect that file. Other browsers may download a separate copy.' : 'App-local autosave keeps your work on this device. Save project writes a complete file using the system chooser; Open project loads a saved file.'}',
+              message: 'Save or open a complete project file. Tap for contents, local saving and file access.',
+              sections: [
+                const HelpSection(
+                  'What the file contains',
+                  'One file contains all rooms, original photos, designs and their saved instructions and choices. Keep it private. AI credentials are stored separately on this device.',
+                ),
+                HelpSection(
+                  'Saving and reopening',
+                  kIsWeb
+                      ? 'Chrome can update your chosen file while it is connected here. After restarting, use Open project to reconnect it. Other browsers may download a separate copy.'
+                      : 'App-local autosave keeps work on this device. Save project writes a complete file using the system chooser; Open project loads a saved file.',
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             Wrap(

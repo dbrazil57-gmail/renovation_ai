@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import 'screen_toolbar.dart';
+import 'context_help.dart';
 
 export 'reference_editor.dart';
 
@@ -38,7 +39,17 @@ class _CompareScreenState extends State<CompareScreen> {
             ScreenTool.help(
               context,
               title: 'Before / after',
-              message: 'Drag the slider to reveal the selected design over the original. Reset returns it to the centre. Crops or different camera viewpoints may not align exactly.',
+              message: 'Slide between the original and selected design. Tap for comparison controls.',
+              sections: const [
+                HelpSection(
+                  'Compare the images',
+                  'Drag the slider to reveal the selected design over the original. Reset returns it to the centre.',
+                ),
+                HelpSection(
+                  'Image alignment',
+                  'Crops or different camera viewpoints may not align exactly.',
+                ),
+              ],
             ),
           ],
         ),

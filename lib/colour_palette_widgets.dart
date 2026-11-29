@@ -363,7 +363,21 @@ class _RoomColourPaletteCardState extends State<RoomColourPaletteCard> {
                 ),
                 const HelpIcon(
                   title: 'Colour palette',
-                  message: 'Swipe or scroll sideways to see more palettes, or open Change palette for the full chooser. Colours guide copied and in-app AI prompts. They are visual references, not exact paint or material matches. Changing a palette affects the next design request; existing photos and approved designs stay unchanged.',
+                  message: 'Choose colours for your next design. Tap for palette browsing and colour limits.',
+                  sections: [
+                    HelpSection(
+                      'Choose a palette',
+                      'Swipe or scroll sideways, or open Change palette for the full chooser.',
+                    ),
+                    HelpSection(
+                      'When colours apply',
+                      'The palette guides copied and in-app AI prompts for the next design request. Existing photos and approved designs stay unchanged.',
+                    ),
+                    HelpSection(
+                      'Visual references',
+                      'Colours are approximate references, not exact paint-brand or material matches.',
+                    ),
+                  ],
                 ),
               ],
             ),

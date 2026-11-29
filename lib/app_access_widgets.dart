@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_access.dart';
 import 'samsung_access.dart';
+import 'context_help.dart';
 
 class AppAccessSettingsCard extends StatefulWidget {
   final AppAccess access;
@@ -89,6 +90,8 @@ class _AppAccessSettingsCardState extends State<AppAccessSettingsCard> {
                       : access.privateBuild
                       ? 'This private test build has no software expiry. AI provider charges are separate.'
                       : 'Free and Standard use the same app. Free has no expiry. Saved projects remain available to view and export when paid access ends. Your own AI key and provider charges are separate.',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontSize: 13, height: 1.45),
                 ),
                 const SizedBox(height: 8),
                 Text('Current plan: ${permissions.label}'),
@@ -101,14 +104,21 @@ class _AppAccessSettingsCardState extends State<AppAccessSettingsCard> {
                   tilePadding: EdgeInsets.zero,
                   title: const Text('Plans & feature access'),
                   children: [
-                    Text(
-                      'Free: ${access.freePolicy.projectLimit} active project${access.freePolicy.projectLimit == 1 ? '' : 's'}, ${access.freePolicy.roomLimit} active room${access.freePolicy.roomLimit == 1 ? '' : 's'} and ${access.freePolicy.originalPhotoLimit} chosen original photo${access.freePolicy.originalPhotoLimit == 1 ? '' : 's'} per installation. Try different models, multiple ideas and refinements. Deleting, archiving or renaming work does not reset the photo allowance. Another original photo requires Standard.',
-                    ),
-                    const Text(
-                      'Free project files reopen for editing on their original installation. After reinstalling or moving to a different installation, Standard is needed to resume work. Viewing and image export remain available. The local installation code is random; no IMEI or serial number is used.',
-                    ),
-                    const Text(
-                      'Standard includes all current tools, additional projects, rooms and original photos, plus reference research. No separate add-ons at launch. Prices and renewal terms are not configured yet.',
+                    HelpContent(
+                      sections: [
+                        HelpSection(
+                          'Free allowance',
+                          'Free: ${access.freePolicy.projectLimit} active project${access.freePolicy.projectLimit == 1 ? '' : 's'}, ${access.freePolicy.roomLimit} active room${access.freePolicy.roomLimit == 1 ? '' : 's'} and ${access.freePolicy.originalPhotoLimit} chosen original photo${access.freePolicy.originalPhotoLimit == 1 ? '' : 's'} per installation. Try different models, multiple ideas and refinements.\n\nDeleting, archiving or renaming work does not reset the photo allowance. Another original photo requires Standard.',
+                        ),
+                        const HelpSection(
+                          'Free project files',
+                          'Free project files reopen for editing on their original installation. After reinstalling or moving to a different installation, Standard is needed to resume work.\n\nViewing and image export remain available. The local installation code is random; no IMEI or serial number is used.',
+                        ),
+                        const HelpSection(
+                          'Standard',
+                          'Standard includes all current tools, additional projects, rooms and original photos, plus reference research. No separate add-ons at launch. Prices and renewal terms are not configured yet.',
+                        ),
+                      ],
                     ),
                     for (final feature in AppFeature.values)
                       ListTile(

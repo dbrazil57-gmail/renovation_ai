@@ -1,5 +1,21 @@
 # RenoImagineAI next steps
 
+## Consistent information screens - 29 November 2026
+
+- [x] Audit information icons and toolbar Help. Replace dense explanations with
+  short headed sections, selectable 13-point text, paragraph spacing and concise
+  hover summaries. Forward the same sections through toolbar overflow.
+- [x] Cover saving, navigation/setup, palette/styles/scope, AI/key/usage,
+  viewer/compare/crop/markup, Australian context and version history. Apply compact
+  formatting to saved settings, storage/privacy, plan details and brief review.
+  Make the private tier information icon tappable on phones.
+- [x] Pass the main 125-check suite and a 58-check follow-up suite, including
+  enlarged-text phone/desktop and overflow paths. Visually inspect two disposable
+  phone captures; static analysis is clean. Chrome source e9a0ed5890 is verified
+  at localhost:7357. Preserve data, prompts and access rules; no new APK.
+- [ ] Owner acceptance: open several information icons in the refreshed Chrome
+  app. Phone packaging remains on explicit request.
+
 ## Short room-first design names - 29 November 2026
 
 - [x] Replace generic AI renovation labels on new results with the short room

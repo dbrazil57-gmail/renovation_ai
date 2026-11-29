@@ -285,11 +285,29 @@ class _AiConnectionCardState extends State<AiConnectionCard> {
                             ? 'API key remembered in this browser'
                             : 'API key saved securely on this device')
                       : 'API key kept for this session',
-                  message: widget.ai.keyRememberedOnDevice
-                      ? (kIsWeb
-                            ? 'Your key is encrypted in private storage for this browser profile and app address. No login is needed. Reloading retains it; clearing site data removes it. Trusted code in this app can use it. Remove this provider key below to forget it. Keys are excluded from project/backup files.'
-                            : 'The key is stored separately from project files. Saving or discarding a project does not remove it.')
-                      : 'Switching Room, Style, Refine, Ideas or Settings keeps this connection. Reloading or closing this browser page clears the session key, so you must enter it again. Save project does not save an API key. A browser password-manager Save / Don\'t save choice is separate from RenoImagineAI.',
+                  message: 'Tap for where this API key is kept, when it is retained and how to remove it.',
+                  sections: [
+                    HelpSection(
+                      'Where the key is kept',
+                      widget.ai.keyRememberedOnDevice
+                          ? (kIsWeb
+                                ? 'Encrypted private storage for this browser profile and app address. No login is needed. Trusted code in this app can use the key.'
+                                : 'Secure storage on this device, separate from project files.')
+                          : 'The current session only. Switching Room, Style, Refine, Ideas or Settings keeps the connection.',
+                    ),
+                    HelpSection(
+                      'Reloading or removing',
+                      widget.ai.keyRememberedOnDevice
+                          ? (kIsWeb
+                                ? 'Reloading retains the key; clearing site data removes it. Remove this provider key below to forget it.'
+                                : 'Saving or discarding a project does not remove the key. Remove this provider key below to forget it.')
+                          : 'Reloading or closing the app clears a session-only key. Enter it again next time.',
+                    ),
+                    const HelpSection(
+                      'Separate from project files',
+                      'Project and backup files exclude API keys. A browser password-manager Save / Don’t save choice is separate from RenoImagineAI.',
+                    ),
+                  ],
                 ),
               Text(
                 widget.ai.supportsAnalysis
@@ -1137,7 +1155,21 @@ class _AiEditCardState extends State<AiEditCard>
               if (!widget.compact)
                 const HelpHeading(
                   title: 'Generate inside RenoImagineAI',
-                  message: 'The image selected in Working from is sent as the reference. Select an original room photo for fresh alternatives, or a saved design for variations on it. AI variation is requested, not guaranteed.\n\nMultiple design ideas makes 2 or 3 separate paid image requests from the same starting image. Compare styles separately uses one selected style per image; an extra concept blends them. With comparison off, every concept blends the selected influences. Each result saves before the next request; you can stop after the current image.',
+                  message: 'Generate from the selected image, with one or several ideas. Tap for image choice, styles and costs.',
+                  sections: [
+                    HelpSection(
+                      'Starting image',
+                      'Working from is sent as the reference. Choose an original photo for fresh alternatives, or a saved design for variations. AI variation is requested, not guaranteed.',
+                    ),
+                    HelpSection(
+                      'Multiple ideas and charges',
+                      'Two or three ideas make separate paid image requests from the same starting image. Each result saves before the next request. You can stop after the current image.',
+                    ),
+                    HelpSection(
+                      'Separate or blended styles',
+                      'Compare styles separately uses one selected style per image; an extra concept blends them. With comparison off, every concept blends the selected influences.',
+                    ),
+                  ],
                 ),
               if (!widget.compact) const SizedBox(height: 8),
               if (!widget.compact)

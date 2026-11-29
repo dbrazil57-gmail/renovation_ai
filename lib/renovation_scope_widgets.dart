@@ -67,7 +67,21 @@ class RenovationScopeControls extends StatelessWidget {
           children: [
             const HelpHeading(
               title: 'Renovation scope',
-              message: 'Full room includes coordinated finishes, flooring, lighting and visible room fittings. Saved Keep choices and protected features still win. Partial changes only your selected items and written requests. Precise correction in Refine is for one focused change to an existing design.',
+              message: 'Choose full-room, partial or precise changes. Tap to compare their scope.',
+              sections: [
+                HelpSection(
+                  'Full room',
+                  'Coordinate finishes, flooring, lighting and visible room fittings. Saved Keep choices and protected features still take priority.',
+                ),
+                HelpSection(
+                  'Partial',
+                  'Change only selected items and written requests; retain the rest.',
+                ),
+                HelpSection(
+                  'Precise correction',
+                  'Use Refine for one focused change to an existing design.',
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             SwitchListTile(

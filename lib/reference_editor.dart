@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 
 import 'reference_markup.dart';
 import 'screen_toolbar.dart';
+import 'context_help.dart';
 
 Uint8List cropReference((Uint8List, Rect) input) {
   final decoded = img.decodeImage(input.$1);
@@ -407,8 +408,33 @@ class _FocusEditScreenState extends State<FocusEditScreen> {
         context,
         title: widget.sketch ? 'Markup tools' : 'Crop tools',
         message: widget.sketch
-            ? 'Draw multiple coloured marks, shapes and text notes. Select / move lets you reposition or remove marks and edit notes. Undo and Redo also work from the top toolbar. Save creates a new flattened reference; the original remains unchanged.'
-            : 'Drag to draw a crop. Drag its corners or edges to resize, or drag inside to move it. Reset clears the box. Save creates a separate cropped reference without changing the original.',
+            ? 'Add marks, shapes and notes to a separate reference. Tap for markup controls.'
+            : 'Draw and adjust a crop without changing the original. Tap for crop controls.',
+        sections: widget.sketch
+            ? const [
+                HelpSection(
+                  'Draw and annotate',
+                  'Add multiple coloured marks, shapes and text notes.',
+                ),
+                HelpSection(
+                  'Adjust or undo',
+                  'Select / move repositions or removes marks and edits notes. Undo and Redo are in the top toolbar.',
+                ),
+                HelpSection(
+                  'Save a reference',
+                  'Save creates a new flattened reference. The original remains unchanged.',
+                ),
+              ]
+            : const [
+                HelpSection(
+                  'Draw the crop',
+                  'Drag to draw a box. Drag corners or edges to resize; drag inside to move it.',
+                ),
+                HelpSection(
+                  'Reset or save',
+                  'Reset clears the box. Save creates a separate cropped reference without changing the original.',
+                ),
+              ],
       ),
     ],
   );

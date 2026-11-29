@@ -216,10 +216,7 @@ void main() {
         find.textContaining('protects only the exported .renovision file'),
         findsOneWidget,
       );
-      expect(
-        tester.widget<SelectableText>(find.byType(SelectableText)).data,
-        contains('/private/room-photos.hive'),
-      );
+      expect(find.textContaining('/private/room-photos.hive'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

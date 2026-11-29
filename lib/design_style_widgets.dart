@@ -32,7 +32,17 @@ class _DesignStyleControlsState extends State<DesignStyleControls> {
         children: [
           const HelpHeading(
             title: 'Design style',
-            message: 'Choose one style or blend several influences in one design. Style choices apply to your next generation, not an existing image. Use Other for your own direction. For separate style concepts, choose Multiple design ideas and Compare styles separately in AI generation.',
+            message: 'Choose one style, blend influences or compare separate concepts. Tap for details.',
+            sections: [
+              HelpSection(
+                'Choose or blend',
+                'Select one style or several influences. Use Other for your own direction. Choices apply to the next generation, not an existing image.',
+              ),
+              HelpSection(
+                'Compare styles',
+                'For separate style concepts, choose Multiple design ideas and Compare styles separately in AI generation.',
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(

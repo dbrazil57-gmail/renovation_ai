@@ -119,6 +119,8 @@ Future<void> showAppBrandAbout(BuildContext context) => showDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
     title: const Text('About $appName'),
+    titleTextStyle: Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.bold),
     scrollable: true,
     content: const SizedBox(width: 380, child: AppBrandSignature()),
     actions: [

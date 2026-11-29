@@ -1,5 +1,20 @@
 # Testing and storage reference
 
+## Consistent information layout - 29 November 2026
+
+Refresh localhost:7357 (source **e9a0ed5890**). Open information in Projects,
+project saving, room setup/workspace, styles/palettes, AI/key/cost and Autosave.
+Check short headings, smaller selectable text and paragraph spacing. Toolbar
+Help and More tools > Help must display the same sections. Hover hints are short;
+phone taps open full explanations, including the private tier-testing icon.
+Check saved design settings, storage/privacy, Plans & feature access and brief
+review too. Increase device text size and confirm scrolling and Close remain
+usable. Opening information must not toggle Auto, save/export data or send AI.
+
+The main 125-check and follow-up 58-check suites pass (overlapping coverage),
+including narrow/wide viewport and enlarged-text paths. Two visual phone captures
+use disposable memory-only data. Static analysis is clean; no new APK or paid AI.
+
 ## Room-first result names - 29 November 2026
 
 On the next planned generation, check new labels in setup, workspace and Live.

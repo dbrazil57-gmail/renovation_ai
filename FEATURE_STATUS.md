@@ -1,5 +1,16 @@
 # RenoImagineAI feature status
 
+Information layout, **29 November**: all context-help entry points now use short
+labelled sections, smaller selectable paragraphs and concise hover summaries.
+Shared content is forwarded through both toolbar icons and More tools. Saving,
+styles/palettes/scope, Australian context, AI/key/cost, navigation, crop/markup,
+viewer/compare and history are covered. Saved design settings, storage/privacy,
+plan explanations and brief review follow the same compact typography. Tier
+testing information now works by tap as well as hover. User text scaling remains
+enabled. Main 125-check and 58-check follow-up suites pass (with overlapping
+coverage); two disposable phone captures and static analysis pass. Chrome source
+**e9a0ed5890**; no changes to data, access rules, AI prompts or APK packaging.
+
 Generated-image names, **29 November**: new setup/workspace/Live AI results use
 the short room type first, followed by concept, update, correction or finish
 polish. Multiple results retain their option number and direction/style, separated

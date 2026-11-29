@@ -26,6 +26,7 @@ class ScreenTool {
   final String label;
   final VoidCallback? onPressed;
   final String? helpTitle, helpMessage;
+  final List<HelpSection> helpSections;
   final bool menuOnly;
   final bool? checked;
   const ScreenTool(
@@ -34,6 +35,7 @@ class ScreenTool {
     required this.onPressed,
     this.helpTitle,
     this.helpMessage,
+    this.helpSections = const [],
     this.menuOnly = false,
     this.checked,
   });
@@ -41,12 +43,19 @@ class ScreenTool {
     BuildContext context, {
     required String title,
     required String message,
+    List<HelpSection> sections = const [],
   }) => ScreenTool(
     ScreenAction.help,
     label: 'Help',
     helpTitle: title,
     helpMessage: message,
-    onPressed: () => showContextHelp(context, title: title, message: message),
+    helpSections: sections,
+    onPressed: () => showContextHelp(
+      context,
+      title: title,
+      message: message,
+      sections: sections,
+    ),
   );
   IconData get icon => switch (action) {
     ScreenAction.save => Icons.save_outlined,
@@ -90,7 +99,11 @@ class ScreenToolbar extends StatelessWidget {
       children: [
         for (final tool in visible)
           if (tool.helpMessage != null && tool.onPressed != null)
-            HelpIcon(title: tool.helpTitle!, message: tool.helpMessage!)
+            HelpIcon(
+              title: tool.helpTitle!,
+              message: tool.helpMessage!,
+              sections: tool.helpSections,
+            )
           else
             IconButton(
               tooltip: tool.label,

@@ -74,36 +74,49 @@ Future<BriefReviewAction?> reviewBrief(
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, updateDialog) => AlertDialog(
         title: Text(readiness.reviewTitle),
+        titleTextStyle: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.bold),
         content: SizedBox(
           width: 440,
           child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(readiness.description),
-                const SizedBox(height: 8),
-                for (final check in readiness.checks)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      check.complete
-                          ? Icons.check_circle_outline
-                          : Icons.radio_button_unchecked,
+            child: DefaultTextStyle.merge(
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontSize: 13, height: 1.45),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(readiness.description),
+                  const SizedBox(height: 8),
+                  for (final check in readiness.checks)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        check.complete
+                            ? Icons.check_circle_outline
+                            : Icons.radio_button_unchecked,
+                      ),
+                      title: Text(
+                        readiness.isNewDesign
+                            ? '${check.label} · ${check.points}/${check.possible}'
+                            : check.label,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      subtitle: check.complete
+                          ? null
+                          : Text(
+                              check.suggestion,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontSize: 13, height: 1.45),
+                            ),
                     ),
-                    title: Text(
-                      readiness.isNewDesign
-                          ? '${check.label} · ${check.points}/${check.possible}'
-                          : check.label,
+                  if (readiness.isNewDesign)
+                    const Text(
+                      'Optional design choices can be left to AI. Reviewed reminders stop repeating at 75% or more for a new design. Sending confirmation still applies.',
                     ),
-                    subtitle: check.complete ? null : Text(check.suggestion),
-                  ),
-                if (readiness.isNewDesign)
-                  const Text(
-                    'Optional design choices can be left to AI. Reviewed reminders stop repeating at 75% or more for a new design. Sending confirmation still applies.',
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

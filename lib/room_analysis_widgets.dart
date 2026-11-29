@@ -266,7 +266,21 @@ class _RoomAnalysisCardState extends State<RoomAnalysisCard>
               children: [
                 const HelpHeading(
                   title: 'Understand this space',
-                  message: 'Analysis describes what is visible now. The design plan suggests what it could become using these photos, your style, palette, scope and Keep choices. Questions help refine the plan; no image is generated until you confirm Generate.',
+                  message: 'Analysis describes the photos; the proposal suggests a design. Tap for the difference.',
+                  sections: [
+                    HelpSection(
+                      'Photo analysis',
+                      'Describes visible features in the photos and identifies details to confirm.',
+                    ),
+                    HelpSection(
+                      'Design proposal',
+                      'Suggests what the space could become using your photos, style, palette, scope and Keep choices. Questions help refine this plan.',
+                    ),
+                    HelpSection(
+                      'Before generation',
+                      'Analysis does not create an image. Review the plan and confirm Generate when ready.',
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Text(

@@ -12,12 +12,25 @@ import 'context_help.dart';
 import 'screen_toolbar.dart';
 
 const autosaveExplanation =
-    'Auto saves room instructions and design choices on this device after a short pause. '
-    'A connected project file is also updated when it supports automatic writes.\n\n'
-    'Imported photos, completed designs and saved analysis are stored when added. '
-    'Turning Auto off stops automatic saves of unfinished room choices; Back still saves pending edits before leaving.\n\n'
-    'Use Save project or Save project as for a complete portable file containing rooms, photos, designs and choices. '
-    'Reconnect that file after restarting where required. API keys and app settings save separately on this device; project files exclude keys.';
+    'Auto keeps unfinished room choices on this device. Tap for what saves, file copies and turning Auto off.';
+const autosaveHelpSections = [
+  HelpSection(
+    'What Auto saves',
+    'Room instructions and design choices save after a short pause. A connected project file updates too when it supports automatic writes.',
+  ),
+  HelpSection(
+    'Photos, designs and Auto off',
+    'Imported photos, completed designs and saved analysis are stored when added, even with Auto off. Off stops automatic saves of unfinished choices; Back still saves pending edits before leaving.',
+  ),
+  HelpSection(
+    'Keep a portable project',
+    'Save project or Save project as writes a complete file with rooms, photos, designs and choices. Open project reconnects it after a restart where required.',
+  ),
+  HelpSection(
+    'Keys and settings',
+    'API keys and app settings save separately on this device. Project files do not include keys. The Auto switch is above the workspace; Room settings has Save now and file options.',
+  ),
+];
 
 class AutosaveSwitch extends StatelessWidget {
   final RenovisionStore store;
@@ -95,6 +108,7 @@ class AutosaveSwitch extends StatelessWidget {
               context,
               title: 'Autosave',
               message: autosaveExplanation,
+              sections: autosaveHelpSections,
             ),
           ),
         ),
@@ -294,7 +308,8 @@ class _RoomSaveControlsState extends State<RoomSaveControls> {
             ),
             const HelpIcon(
               title: 'Autosave',
-              message: 'Autosave keeps room choices and instructions on this device, and updates a connected project file. Added photos and completed designs save separately. Leaving a room also saves pending edits. Use the visible Autosave switch above the workspace; Room settings contains Save now and file options. AI keys are separate.',
+              message: autosaveExplanation,
+              sections: autosaveHelpSections,
             ),
             if (widget.aiPending)
               const Text(
@@ -316,7 +331,8 @@ class _RoomSaveControlsState extends State<RoomSaveControls> {
                     Expanded(child: Text('Autosave')),
                     HelpIcon(
                       title: 'Autosave',
-                      message: 'Autosave writes room choices and instructions to this device after a short pause, and updates a connected project file. Added photos and completed designs save separately, even with Autosave off. Leaving a room saves pending edits too. Save project creates your portable working file; Open project reconnects it after a browser restart. AI keys are stored separately and excluded from project files.',
+                      message: autosaveExplanation,
+                      sections: autosaveHelpSections,
                     ),
                   ],
                 ),
