@@ -1,5 +1,12 @@
 # RenoImagineAI feature status
 
+Generated-image names, **29 November**: new setup/workspace/Live AI results use
+the short room type first, followed by concept, update, correction or finish
+polish. Multiple results retain their option number and direction/style, separated
+clearly (Kitchen concept · 2/2 · Australian). Existing titles and generation
+prompts are preserved. All 60 relevant workflow checks and static analysis pass;
+Chrome source **b2feeca19d**, APK unchanged.
+
 Free limits and selection controls, **29 November**: Create project is disabled
 at the project quota; new room/camera/photo/Live actions are disabled at their
 room/photo limits. Inline explanations identify the restriction before naming,

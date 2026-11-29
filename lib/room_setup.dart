@@ -325,7 +325,8 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
       prompt: prompt,
       instructions: text,
       precise: draft.preciseEdit,
-      title: draft.preciseEdit ? 'AI precision edit' : 'AI renovation concept',
+      title:
+          '${current.shortTypeName} ${draft.preciseEdit ? 'correction' : 'concept'}',
     );
   }
 

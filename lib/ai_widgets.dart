@@ -577,7 +577,9 @@ class AiEditRequest {
     styleIds: styleIds,
     otherStyle: otherStyle,
     prompt: concept.prompt,
-    title: total == 1 ? title : '$title · ${index + 1}/$total ${concept.label}',
+    title: total == 1
+        ? title
+        : '$title · ${index + 1}/$total · ${concept.label}',
     instructions: instructions,
     precise: precise,
     scopedUpdate: scopedUpdate,

@@ -2548,10 +2548,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       precise: precise,
       scopedUpdate: updatingDesign,
       title: precise
-          ? (polishingFinishes ? 'AI finish polish' : 'AI precision edit')
+          ? '${room.shortTypeName} ${polishingFinishes ? 'finish polish' : 'correction'}'
           : updatingDesign
-          ? 'AI partial update'
-          : 'AI renovation concept',
+          ? '${room.shortTypeName} update'
+          : '${room.shortTypeName} concept',
     );
   }
 

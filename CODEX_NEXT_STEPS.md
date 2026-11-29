@@ -1,5 +1,15 @@
 # RenoImagineAI next steps
 
+## Short room-first design names - 29 November 2026
+
+- [x] Replace generic AI renovation labels on new results with the short room
+  type: Kitchen concept, Kitchen update, Kitchen correction or Kitchen finish
+  polish. Retain Live, option numbers and style/direction where applicable.
+- [x] Preserve existing saved titles, data and AI prompts. Pass all 60 existing
+  setup/concept/refinement/Live checks and static analysis. Chrome source
+  b2feeca19d is HTTP-verified at the same localhost:7357. No new APK.
+- [ ] Owner acceptance: inspect labels after the next planned generation.
+
 ## Free limits, restored tools and bounded selection - 29 November 2026
 
 - [x] Grey out Create project at the active project limit, with a readable reason.

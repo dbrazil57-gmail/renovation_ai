@@ -1,5 +1,11 @@
 # RenoImagineAI
 
+**Shorter design names, 29 November:** new AI results start with the room type,
+for example **Kitchen concept · 2/2 · Australian**, **Kitchen update** or
+**Kitchen correction**. Live results retain a Live marker. Existing saved names
+and AI instructions remain unchanged. All 60 relevant workflow checks and static
+analysis pass. Chrome source **b2feeca19d**; no new APK.
+
 **Surface controls and selection accuracy, 29 November:** the compact tool row
 is visible again, alongside **Select / + Add / − Remove**. Only boundary
 sensitivity and Grow are under Advanced. Tap selection now checks sustained

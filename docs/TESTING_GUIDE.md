@@ -1,5 +1,15 @@
 # Testing and storage reference
 
+## Room-first result names - 29 November 2026
+
+On the next planned generation, check new labels in setup, workspace and Live.
+They start with the room type (Kitchen concept, Kitchen update, Kitchen
+correction or Kitchen finish polish). Multiple results retain their option and
+direction/style: Kitchen concept · 2/2 · Australian. Live retains its marker;
+long synonymous room names use the first type name. Existing saved titles are
+not rewritten. All 60 relevant existing workflow checks and static analysis
+pass. Chrome source **b2feeca19d**; no new APK or paid AI run for this change.
+
 ## Free limits and Select / Add / Remove - 29 November 2026
 
 1. In Free with one saved project/room/original, verify Create project is greyed

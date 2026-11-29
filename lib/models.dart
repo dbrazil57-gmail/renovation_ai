@@ -99,6 +99,11 @@ class RenovationRoom {
   final bool useDesignReferences;
   List<String> get photoIds => [originalId, ...additionalPhotoIds];
   String get primaryId => primaryPhotoId ?? originalId;
+  String get shortTypeName {
+    final type = resolveRoomType(roomTypeId, name);
+    return type == 'other' ? 'Room' : roomTypes[type]!.split(' / ').first;
+  }
+
   String get displayName {
     final legacyLiveName = const {
       'live',

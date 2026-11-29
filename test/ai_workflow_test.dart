@@ -595,7 +595,7 @@ void main() {
       final polished = store
           .designsFor(room.id)
           .singleWhere((version) => version.providerRequestId != null);
-      expect(polished.title, startsWith('AI finish polish'));
+      expect(polished.title, startsWith('${room.shortTypeName} finish polish'));
       expect(polished.parentId, guide.id);
       expect(polished.sourceImageId, clean.imageId);
       expect(polished.supportingImageIds, [guide.imageId]);

@@ -380,8 +380,7 @@ void main() {
       expect(edits, 1);
       expect(store.designsFor(room.id), hasLength(1));
       final resultPreview = find.byWidgetPredicate(
-        (w) =>
-            w is ExpandableImage && w.title.startsWith('AI renovation concept'),
+        (w) => w is ExpandableImage && w.title.startsWith('Kitchen concept'),
       );
       await reach(tester, resultPreview);
       await tester.tap(

@@ -590,7 +590,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
       precise: false,
       styleIds: draft!.styleIds.toList(),
       otherStyle: draft!.otherStyle.text,
-      title: 'Live camera design',
+      title: '${room!.shortTypeName} concept (Live)',
     );
   }
 
