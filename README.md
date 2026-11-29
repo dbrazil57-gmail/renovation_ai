@@ -1,9 +1,20 @@
 # RenoImagineAI
 
+**Free limits and simpler surface selection, 29 November:** full project/room/
+photo allowances disable the relevant creation controls with a reason before
+naming or capture. Free/Standard changes update them immediately. Saved work and
+the chosen-original allowance stay intact. Surface editing now offers **Select**,
+**+ Add** and **− Remove**; optional labelled tools are under Advanced, with redundant
+arrows/history controls removed. Tap removal saves/reopens, supports Undo/Redo and
+preserves tile perspective. Help adds **Selecting difficult surfaces** (46.2s)
+and refreshes basic paint (28.7s), using actual widgets and sample data offline.
+Relevant tests and static analysis pass; Chrome source **847b1544f5**. APK unchanged.
+See [acceptance checks](docs/TESTING_GUIDE.md#free-limits-and-select--add--remove---29-november-2026).
+
 **Surface-selection workflow, 29 November:** taps, added patches and completed
 outlines stay in Select until you choose Finish. Boundary tools stay in Select;
 Finish supports pan/zoom. Rounded growth follows irregular automatic selections,
-with directional arrows under Advanced. The outline icon is a polygon. Opacity
+with Undo/Redo in the toolbar. The outline icon is a polygon. Opacity
 is under Blend with original (advanced); new surfaces start at 100% while saved
 values remain. Relevant paint, refinement, selection and page-restoration checks
 and static analysis pass. Chrome source **3d8f7325b5**; APK unchanged. See the

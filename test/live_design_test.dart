@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renovision_ai/ai_activity.dart';
 import 'package:renovision_ai/ai_service.dart';
 import 'package:renovision_ai/ai_widgets.dart';
+import 'package:renovision_ai/app_access.dart';
 import 'package:renovision_ai/colour_palette_widgets.dart';
 import 'package:renovision_ai/camera_room_view.dart';
 import 'package:renovision_ai/live_design_screen.dart';
@@ -241,6 +242,40 @@ void main() {
     await tap(tester, update ? 'Update preview' : 'Generate preview');
     await tap(tester, 'Send to OpenAI');
   }
+
+  testWidgets(
+    'Free stops a new live capture before consent, camera capture or AI and responds to Standard',
+    (tester) async {
+      store.access.setTestTier(AppTier.free);
+      await tester.runAsync(
+        () => store.createRoom(
+          projectId: project.id,
+          name: 'Saved kitchen',
+          originalImage: picture(15),
+        ),
+      );
+      await show(tester);
+      final startButton = find.widgetWithText(
+        FilledButton,
+        'Start live design',
+      );
+      expect(tester.widget<FilledButton>(startButton).onPressed, isNull);
+      expect(
+        find.textContaining('Free is limited to 1 active room'),
+        findsOneWidget,
+      );
+      expect(feed.captures, 0);
+      expect(ai.analyses, 0);
+      expect(find.text('Start and analyse'), findsNothing);
+      store.access.setTestTier(AppTier.standard);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(startButton).onPressed, isNotNull);
+      expect(feed.captures, 0);
+      expect(ai.analyses, 0);
+      expect(store.roomsFor(project.id), hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'room-first live capture retains name, room type and selected sample preferences through analysis and generation',

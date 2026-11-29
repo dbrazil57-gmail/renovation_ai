@@ -109,6 +109,18 @@ Future<void> startRoomWithPhotos(
   String? initialRoomTypeId,
 }) async {
   try {
+    final restriction = store.workspaceCreationRestriction(
+      additionalProjects: project == null ? 1 : 0,
+      additionalRooms: 1,
+      projectId: project?.id,
+    );
+    if (restriction != null) throw AccessFailure(restriction);
+    await store.requireFeature(
+      AppFeature.workspace,
+      additionalProjects: project == null ? 1 : 0,
+      additionalRooms: 1,
+    );
+    if (!context.mounted) return;
     String? newProjectName;
     if (project == null) {
       newProjectName = await askText(
@@ -127,6 +139,10 @@ Future<void> startRoomWithPhotos(
       ),
     );
     if (choice == null || !context.mounted) return;
+    if (choice.method != RoomStartMethod.photos) {
+      final restriction = store.newOriginalPhotoRestriction;
+      if (restriction != null) throw AccessFailure(restriction);
+    }
     if (choice.method == RoomStartMethod.liveDesign) {
       final destination = project ?? await store.createProject(newProjectName!);
       if (!context.mounted) return;
@@ -150,7 +166,7 @@ Future<void> startRoomWithPhotos(
     }
     final useCamera = choice.method == RoomStartMethod.camera;
     final images = await selectRoomPhotos(
-      remaining: 6,
+      remaining: (store.access.permissions.originalPhotoLimit ?? 6).clamp(1, 6),
       camera: useCamera,
       capture: () => captureRoomPhoto(context),
     );
@@ -206,7 +222,11 @@ Future<void> useRoomStarter(
               child: Text(project.name),
             ),
           SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialogContext, ''),
+            onPressed:
+                store.workspaceCreationRestriction(additionalProjects: 1) ==
+                    null
+                ? () => Navigator.pop(dialogContext, '')
+                : null,
             child: const Text('Create a new project'),
           ),
           SimpleDialogOption(
@@ -472,11 +492,21 @@ class ProjectsTab extends StatelessWidget {
   final RenovisionStore store;
   const ProjectsTab({super.key, required this.store});
 
+  String? get _newRoomRestriction => store.workspaceCreationRestriction(
+    additionalProjects: store.projects.isEmpty ? 1 : 0,
+    additionalRooms: 1,
+    projectId: store.projects.length == 1 ? store.projects.single.id : null,
+  );
+
   Future<void> _start(
     BuildContext context, {
     bool? camera,
     String? roomType,
   }) async {
+    if (_newRoomRestriction case final reason?) {
+      notice(context, reason);
+      return;
+    }
     RenovationProject? project;
     if (store.projects.length == 1) {
       project = store.projects.single;
@@ -492,7 +522,11 @@ class ProjectsTab extends StatelessWidget {
                 child: Text(item.name),
               ),
             SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext, ''),
+              onPressed:
+                  store.workspaceCreationRestriction(additionalProjects: 1) ==
+                      null
+                  ? () => Navigator.pop(dialogContext, '')
+                  : null,
               child: const Text('Create a new project'),
             ),
           ],
@@ -513,7 +547,7 @@ class ProjectsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
+    listenable: Listenable.merge([store, store.access]),
     builder: (context, _) => PageFrame(
       children: [
         FocusHomeHero(
@@ -526,6 +560,9 @@ class ProjectsTab extends StatelessWidget {
               ? () => _start(context, camera: true)
               : null,
           choosePhotos: () => _start(context, camera: false),
+          takePhotoRestriction:
+              _newRoomRestriction ?? store.newOriginalPhotoRestriction,
+          choosePhotosRestriction: _newRoomRestriction,
         ),
         const SizedBox(height: 12),
         if (store.resumeRoom case final room?) ...[
@@ -600,23 +637,35 @@ class ProjectsTab extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final name = await askText(
-                  context,
-                  title: 'New project',
-                  hint: 'For example: Claylands',
-                );
-                if (name != null) {
-                  try {
-                    await store.createProject(name);
-                  } on AccessFailure catch (error) {
-                    if (context.mounted) notice(context, error.message);
-                  }
-                }
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Create project'),
+            Tooltip(
+              message:
+                  store.workspaceCreationRestriction(additionalProjects: 1) ??
+                  'Create project',
+              child: FilledButton.icon(
+                onPressed:
+                    store.workspaceCreationRestriction(additionalProjects: 1) !=
+                        null
+                    ? null
+                    : () async {
+                        try {
+                          await store.requireFeature(
+                            AppFeature.workspace,
+                            additionalProjects: 1,
+                          );
+                          if (!context.mounted) return;
+                          final name = await askText(
+                            context,
+                            title: 'New project',
+                            hint: 'For example: Claylands',
+                          );
+                          if (name != null) await store.createProject(name);
+                        } on AccessFailure catch (error) {
+                          if (context.mounted) notice(context, error.message);
+                        }
+                      },
+                icon: const Icon(Icons.add),
+                label: const Text('Create project'),
+              ),
             ),
             RestoreProjectButton(
               store: store,
@@ -631,6 +680,12 @@ class ProjectsTab extends StatelessWidget {
             ),
           ],
         ),
+        if (store.workspaceCreationRestriction(additionalProjects: 1)
+            case final reason?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(reason, style: Theme.of(context).textTheme.bodySmall),
+          ),
         const SizedBox(height: 8),
         ...store.projects.map(
           (project) => Card(
@@ -659,6 +714,13 @@ class ProjectScreen extends StatelessWidget {
   final RenovisionStore store;
   final RenovationProject project;
   const ProjectScreen({super.key, required this.store, required this.project});
+
+  String? get _newRoomRestriction => store.workspaceCreationRestriction(
+    additionalRooms: 1,
+    projectId: project.id,
+  );
+  String? get _cameraRestriction =>
+      _newRoomRestriction ?? store.newOriginalPhotoRestriction;
 
   Future<void> _rename(BuildContext context) async {
     final current = store.projectById(project.id);
@@ -782,7 +844,7 @@ class ProjectScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: store,
+        listenable: Listenable.merge([store, store.access]),
         builder: (context, _) => PageFrame(
           children: [
             Text(
@@ -817,32 +879,39 @@ class ProjectScreen extends StatelessWidget {
               children: [
                 if (supportsRoomCamera)
                   FilledButton.tonalIcon(
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => LiveDesignScreen(
-                          store: store,
-                          projectId: project.id,
-                          settingsBuilder: (_) => settingsPage(store),
-                          workspace: (roomId, designId) => WorkspaceScreen(
-                            store: store,
-                            roomId: roomId,
-                            initialDesignId: designId,
+                    onPressed: _cameraRestriction != null
+                        ? null
+                        : () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LiveDesignScreen(
+                                store: store,
+                                projectId: project.id,
+                                settingsBuilder: (_) => settingsPage(store),
+                                workspace: (roomId, designId) =>
+                                    WorkspaceScreen(
+                                      store: store,
+                                      roomId: roomId,
+                                      initialDesignId: designId,
+                                    ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                     icon: const Icon(Icons.auto_awesome_outlined),
                     label: const Text('Live design'),
                   ),
                 if (supportsRoomCamera)
                   FilledButton.icon(
-                    onPressed: () => _addRoom(context, camera: true),
+                    onPressed: _cameraRestriction != null
+                        ? null
+                        : () => _addRoom(context, camera: true),
                     icon: const Icon(Icons.camera_alt_outlined),
                     label: const Text('Take photo'),
                   ),
                 OutlinedButton.icon(
-                  onPressed: () => _addRoom(context),
+                  onPressed: _newRoomRestriction != null
+                      ? null
+                      : () => _addRoom(context),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: const Text('Choose photos'),
                 ),
@@ -872,6 +941,14 @@ class ProjectScreen extends StatelessWidget {
                 ),
               ],
             ),
+            if (_newRoomRestriction ?? _cameraRestriction case final reason?)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  reason,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             const SizedBox(height: 18),
             if (store.deletedRoomsFor(project.id).isNotEmpty)
               TextButton.icon(

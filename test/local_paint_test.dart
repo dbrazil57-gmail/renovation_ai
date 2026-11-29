@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data' show ByteData;
+import 'dart:typed_data' show ByteData, Uint8List;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -105,6 +105,52 @@ void main() {
       for (var x = 0; x < 80; x++) {
         samePixel(image, decoded, x, y);
       }
+    }
+  });
+
+  test('tap removal preserves polygon perspective and unselected pixels through save and reopen', () {
+    final bits = Uint8List((80 * 60 + 7) ~/ 8);
+    for (var y = 20; y < 32; y++) {
+      for (var x = 32; x < 46; x++) {
+        final index = y * 80 + x;
+        bits[index >> 3] |= 1 << (index & 7);
+      }
+    }
+    final removal = PaintRegion(width: 80, height: 60, bits: bits);
+    for (final finish in [LocalFinish.paint, LocalFinish.rectangleTiles]) {
+      final source = recipe().replaceSurface(
+        0,
+        recipe().surfaces.single.copyWith(finish: finish, fitTilePlane: true),
+      );
+      final edited = source.replaceSurface(
+        0,
+        source.surfaces.single.copyWith(
+          marks: [
+            ...source.surfaces.single.marks,
+            PaintMark(PaintMarkKind.erase, const [
+              PaintPoint(.5, .4),
+            ], region: removal),
+          ],
+        ),
+      );
+      final reopened = LocalPaintRecipe.fromMap(edited.toMap());
+      expect(reopened.toMap(), edited.toMap());
+      expect(reopened.surfaces.single.fitTilePlane, isTrue);
+      expect(reopened.surfaces.single.marks.first.points, hasLength(4));
+      final beforeRemoval = img.decodePng(
+        renderLocalPaint(PaintRenderInput(original, source)).bytes,
+      )!;
+      final afterRemoval = img.decodePng(
+        renderLocalPaint(PaintRenderInput(original, reopened)).bytes,
+      )!;
+      for (var y = 0; y < 60; y++) {
+        for (var x = 0; x < 80; x++) {
+          if (removal.contains(x, y) || x < 16 || x > 63 || y < 12 || y > 47) {
+            samePixel(image, afterRemoval, x, y);
+          }
+        }
+      }
+      expect(beforeRemoval.getPixel(33, 22).g, isNot(image.getPixel(33, 22).g));
     }
   });
 
@@ -405,6 +451,17 @@ void main() {
       tester,
       () => find.byKey(const ValueKey('paint-canvas')).evaluate().isNotEmpty,
     );
+    await tester.pump(const Duration(milliseconds: 600));
+    await waitFor(
+      tester,
+      () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
+    );
+    await tester.ensureVisible(find.text('Advanced selection tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advanced selection tools'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Surface outline'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Surface outline'));
     await tester.pump();
     final bounds = tester.getRect(find.byKey(const ValueKey('paint-canvas')));
@@ -1110,6 +1167,19 @@ void main() {
         tester,
         () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
       );
+      await tester.scrollUntilVisible(
+        find.text('Advanced selection tools'),
+        100,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
+      await tester.ensureVisible(find.text('Advanced selection tools'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Advanced selection tools'));
+      await tester.pumpAndSettle();
       for (final tool in ['Paint brush', 'Erase selection', 'Move / zoom']) {
         await tester.ensureVisible(find.byTooltip(tool));
         await tester.pump();

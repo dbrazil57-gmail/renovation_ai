@@ -8,6 +8,7 @@ const clips = [
   'capture',
   'live',
   'paint',
+  'selection',
   'library',
   'saving',
   'models',

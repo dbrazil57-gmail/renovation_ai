@@ -264,6 +264,20 @@ void main() {
           originalImage: i == 0 ? firstPhoto : otherPhoto,
         );
       }
+      final retained = jsonEncode((store.records as MemoryBox).entries);
+      expect(
+        store.workspaceCreationRestriction(additionalProjects: 1),
+        contains('2 active projects'),
+      );
+      expect(
+        store.workspaceCreationRestriction(additionalRooms: 1),
+        contains('2 active rooms'),
+      );
+      expect(
+        store.newOriginalPhotoRestriction,
+        contains('2 chosen original photos'),
+      );
+      expect(jsonEncode((store.records as MemoryBox).entries), retained);
       await expectLater(
         store.createProject('Third'),
         throwsA(isA<AccessFailure>()),

@@ -281,7 +281,7 @@ const paintWalkthrough = AppWalkthrough(
   [
     WalkthroughStep(
       'Tap the wall',
-      'Open Colours & tiles on an original or saved design. Tap a clear part of a surface and check the highlighted boundary. Use Surface outline for patterned floors or difficult edges.',
+      'Open Colours & tiles on an original or saved design. Select chooses a surface. Use + Add and tap a missed patch, or − Remove and tap an unwanted patch. Stay in Select until you choose Finish. Advanced selection tools are optional.',
       'Use a bedroom wall. Connected colours and edges guide the selection; similar surfaces can merge.',
     ),
     WalkthroughStep(
@@ -291,13 +291,43 @@ const paintWalkthrough = AppWalkthrough(
     ),
     WalkthroughStep(
       'Try tile layouts or remove a surface',
-      'Tile layout & grout adjusts size, angle and grout and stays open while sliders change. Choose material sample imports a texture. Outline full splashback fills the four-corner area across grout gaps and fits perspective. Grow selected area extends left, right, up, down or all sides. Finish opacity controls strength, not area. Delete a selected surface or all surfaces; Undo lasts for this editing session.',
+      'Tile layout & grout adjusts size, angle and grout. Choose material sample imports a texture. For difficult tile boundaries, Advanced selection tools in Select includes Outline full splashback. Blend with original (advanced) lets the old surface show through; choose a different colour for lighter/darker paint. Delete a selected surface or all surfaces; Undo at the top lasts for this editing session.',
       'Remove Wall 2 while keeping Wall 1. Original photos and saved versions stay unchanged.',
     ),
     WalkthroughStep(
       'Save a version',
       'Back keeps the working draft. Save finish version adds a new image with editable surface layers. The bottom Review and send AI polish action saves the preview and opens Refine so you can read or edit the instructions first. Polish with AI then shows the exact prompt and both image roles: clean design first, rough guide second. Confirm sending separately. Reopened local versions also offer Review and send AI polish. This does not send the original whole-room renovation brief.',
       'Reopen the saved version to try another colour. Local edits need no key; only confirmed AI polishing uses your paid connection. Original photos and the approved design remain saved.',
+    ),
+  ],
+);
+
+const selectionWalkthrough = AppWalkthrough(
+  'selection',
+  'Selecting difficult surfaces',
+  'Select, add or remove patches; use advanced tools only for difficult edges.',
+  [
+    WalkthroughStep(
+      'Select, add and remove',
+      'Select replaces the selected area. + Add includes missed patches. − Remove takes unwanted patches out of the selection. Choose a mode, then tap the patch. Add can put a removed patch back; Undo reverses a mistake. These are the normal controls.',
+      'Add a disconnected patch beside a window without starting another wall layer.',
+    ),
+    WalkthroughStep(
+      'Adjust a selection that spills or stops too early',
+      'Open Advanced selection tools. Selection sensitivity controls how similar surrounding colours must be: lower values usually stop earlier; higher values include more. Grow around outline expands the current selection slightly. Inspect the edge and use Undo at the top if it spreads too far.',
+      'Use Add or Remove for a local patch. Use Grow only for a thin missed border around the whole selection.',
+      note: 'These tools follow colours and selection pixels. They cannot recognise a real wall or protect every fitting automatically.',
+    ),
+    WalkthroughStep(
+      'Outline a patterned surface',
+      'Outline lets you tap around the edge manually when automatic selection cannot follow a surface. Finish outline closes that area. With tiles, Outline full splashback fills a reviewed four-corner area across tile and grout gaps.',
+      'Outline a splashback bounded by the worktop and cupboards. Use separate surfaces or erase for obstructing fittings.',
+    ),
+    WalkthroughStep(
+      'Touch up only when needed',
+      'Add with brush manually includes a narrow strip. Erase removes a small part of the selection around a fitting or edge. Brush size changes the width. These are fallbacks when tapping Add or Remove cannot follow the edge. Close Advanced to return to the chosen tap mode.',
+      'Erase a small overlap on a cupboard edge, then choose Finish for the colour or tiles.',
+      note: 'Selection edits are local and use no AI or credits. Saving a version preserves the source image.',
     ),
   ],
 );
@@ -311,4 +341,5 @@ const appWalkthroughs = [
   savingWalkthrough,
   modelComparisonWalkthrough,
   paintWalkthrough,
+  selectionWalkthrough,
 ];

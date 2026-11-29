@@ -506,6 +506,7 @@ class FocusHomeHero extends StatelessWidget {
   final VoidCallback? takePhoto;
   final VoidCallback? changeCover;
   final VoidCallback choosePhotos;
+  final String? takePhotoRestriction, choosePhotosRestriction;
   const FocusHomeHero({
     super.key,
     this.image,
@@ -513,6 +514,8 @@ class FocusHomeHero extends StatelessWidget {
     this.takePhoto,
     this.changeCover,
     required this.choosePhotos,
+    this.takePhotoRestriction,
+    this.choosePhotosRestriction,
   });
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -591,7 +594,9 @@ class FocusHomeHero extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: takePhoto,
+                      onPressed: takePhotoRestriction == null
+                          ? takePhoto
+                          : null,
                       icon: const Icon(Icons.camera_alt_outlined),
                       label: const Text('Take photo'),
                     ),
@@ -601,11 +606,18 @@ class FocusHomeHero extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.tonalIcon(
-                    onPressed: choosePhotos,
+                    onPressed: choosePhotosRestriction == null
+                        ? choosePhotos
+                        : null,
                     icon: const Icon(Icons.photo_library_outlined),
                     label: const Text('Choose photos'),
                   ),
                 ),
+                if (choosePhotosRestriction ?? takePhotoRestriction
+                    case final reason?) ...[
+                  const SizedBox(height: 8),
+                  Text(reason, style: const TextStyle(color: Colors.white)),
+                ],
               ],
             ),
           ),

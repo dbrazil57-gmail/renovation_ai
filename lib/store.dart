@@ -157,6 +157,52 @@ class RenovisionStore extends ChangeNotifier {
   int get activeRoomCount =>
       projects.fold(0, (count, project) => count + roomsFor(project.id).length);
 
+  /// Read-only presentation checks. Actual writes still validate permissions
+  /// inside the serialized workspace operation, including concurrent requests.
+  String? workspaceCreationRestriction({
+    int additionalProjects = 0,
+    int additionalRooms = 0,
+    String? projectId,
+  }) {
+    final allowed = access.permissions;
+    if (!allowed.allows(AppFeature.workspace)) {
+      return 'Creating work is unavailable. Check Plans & access in Settings.';
+    }
+    if (projectId != null && freeProjectNeedsStandard(projectId)) {
+      return 'This Free project belongs to another installation. You can view and export it; Standard is needed to add rooms or photos.';
+    }
+    final projectsLimit = allowed.projectLimit, roomsLimit = allowed.roomLimit;
+    if (projectsLimit != null &&
+        projects.length + additionalProjects > projectsLimit) {
+      return '${allowed.label} is limited to $projectsLimit active project${projectsLimit == 1 ? '' : 's'}. Open your saved project to continue.'
+          '${allowed.tier == AppTier.free ? ' Standard allows more projects.' : ''}';
+    }
+    if (roomsLimit != null && activeRoomCount + additionalRooms > roomsLimit) {
+      return '${allowed.label} is limited to $roomsLimit active room${roomsLimit == 1 ? '' : 's'}. Open your saved room to continue.'
+          '${allowed.tier == AppTier.free ? ' Standard allows more rooms.' : ''}';
+    }
+    return null;
+  }
+
+  String? get newOriginalPhotoRestriction {
+    final workspace = workspaceCreationRestriction();
+    if (workspace != null) return workspace;
+    final allowed = access.permissions,
+        limit = access.permissions.originalPhotoLimit;
+    if (limit == null) return null;
+    final saved = records.get(_allowanceKey);
+    if (saved == null) return null;
+    try {
+      if (FreePhotoAllowance.restore(saved).originals.length < limit) {
+        return null;
+      }
+    } on AccessFailure catch (error) {
+      return error.message;
+    }
+    return '${allowed.label} includes $limit chosen original photo${limit == 1 ? '' : 's'}. Keep designing from your saved photo.'
+        '${allowed.tier == AppTier.free ? ' Additional original photos need Standard.' : ''}';
+  }
+
   Future<AppPermissions> requireFeatures(
     Set<AppFeature> features, {
     bool online = false,

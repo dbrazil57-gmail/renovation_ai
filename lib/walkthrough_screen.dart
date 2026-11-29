@@ -122,6 +122,7 @@ class AppWalkthroughsScreen extends StatelessWidget {
                 (designWalkthrough, Icons.auto_awesome_outlined),
                 (toolsWalkthrough, Icons.compare_outlined),
                 (paintWalkthrough, Icons.format_paint_outlined),
+                (selectionWalkthrough, Icons.pentagon_outlined),
                 (savingWalkthrough, Icons.save_outlined),
                 (modelComparisonWalkthrough, Icons.balance_outlined),
               ])

@@ -324,6 +324,10 @@ void main() {
       );
       expect(saved!.surfaces.single.marks.single.kind, PaintMarkKind.region);
       final selection = saved!.surfaces.single.marks.single.region!.bits;
+      await tester.ensureVisible(find.text('Advanced selection tools'));
+      await quiet(tester);
+      await tester.tap(find.text('Advanced selection tools'));
+      await quiet(tester);
       await tester.scrollUntilVisible(
         find.text('Grow selected area'),
         100,
@@ -334,18 +338,24 @@ void main() {
             .first,
       );
       await tester.ensureVisible(find.text('Grow selected area'));
+      await quiet(tester);
       await tester.tap(find.text('Grow selected area'));
       await quiet(tester);
-      await tester.ensureVisible(find.text('Directional growth (advanced)'));
-      await quiet(tester);
-      await tester.tap(find.text('Directional growth (advanced)'));
-      await quiet(tester);
       await Scrollable.ensureVisible(
-        tester.element(find.byTooltip('Extend selection all sides')),
+        tester.element(find.byKey(const ValueKey('grow-around-outline'))),
         alignment: .5,
       );
       await quiet(tester);
-      await tester.tap(find.byTooltip('Extend selection all sides'));
+      await tester.tap(find.byKey(const ValueKey('grow-around-outline')));
+      await tester.pump();
+      await ready(
+        tester,
+        () =>
+            tester
+                .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
+                .onPressed !=
+            null,
+      );
       await quiet(tester);
       expect(
         saved!.surfaces.single.marks.single.region!.bits,

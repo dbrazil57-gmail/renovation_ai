@@ -1,18 +1,289 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:renovision_ai/app_access.dart';
 import 'package:renovision_ai/app_access_widgets.dart';
 import 'package:renovision_ai/ai_service.dart';
 import 'package:renovision_ai/store.dart';
 import 'package:renovision_ai/room_delete_widgets.dart';
+import 'package:renovision_ai/room_photos.dart';
+import 'package:renovision_ai/screens.dart';
 
 import 'support/access_fixture.dart';
 import 'support/memory_box.dart';
 
 void main() {
+  final photo = img.encodePng(img.Image(width: 40, height: 30));
+  RenovisionStore tierStore() {
+    final access = AppAccess()..setTestTier(AppTier.free);
+    return RenovisionStore(
+      records: MemoryBox(),
+      photos: MemoryBox(),
+      access: access,
+    );
+  }
+
+  void phone(WidgetTester tester) {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+  }
+
+  testWidgets(
+    'Free creation buttons explain limits before naming or capture and react to Standard',
+    (tester) async {
+      phone(tester);
+      final store = tierStore();
+      addTearDown(store.dispose);
+      final project = await store.createProject('Free home');
+      final room = await store.createRoom(
+        projectId: project.id,
+        name: 'Kitchen',
+        originalImage: photo,
+      );
+      final retained = store.backupFor(project.id).contentSignature;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ProjectsTab(store: store)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Take photo'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Choose photos'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        find.textContaining('Free is limited to 1 active room'),
+        findsOneWidget,
+      );
+      final create = find.widgetWithText(FilledButton, 'Create project');
+      await tester.scrollUntilVisible(
+        create,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(create).onPressed, isNull);
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      expect(find.text('New project'), findsNothing);
+      expect(
+        find.textContaining('Free is limited to 1 active project'),
+        findsWidgets,
+      );
+
+      store.access.setTestTier(AppTier.standard);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(create).onPressed, isNotNull);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Take photo'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Choose photos'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      store.access.setTestTier(AppTier.free);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Take photo'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(store.backupFor(project.id).contentSignature, retained);
+      expect(store.roomById(room.id), isNotNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Free project capture and Live design are disabled while its saved room stays accessible',
+    (tester) async {
+      phone(tester);
+      final store = tierStore();
+      addTearDown(store.dispose);
+      final project = await store.createProject('Free home');
+      final room = await store.createRoom(
+        projectId: project.id,
+        name: 'Kitchen',
+        originalImage: photo,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ProjectScreen(store: store, project: project),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['Live design', 'Take photo']) {
+        expect(
+          tester
+              .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+              .onPressed,
+          isNull,
+        );
+      }
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'Choose photos'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        find.textContaining('Free is limited to 1 active room'),
+        findsOneWidget,
+      );
+      expect(find.text(room.displayName), findsOneWidget);
+      store.access.setTestTier(AppTier.standard);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Live design'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'Choose photos'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(store.roomsFor(project.id), hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Free photo allowance blocks native pickers up front and Standard enables them',
+    (tester) async {
+      phone(tester);
+      final store = tierStore();
+      addTearDown(store.dispose);
+      final project = await store.createProject('Free home');
+      final room = await store.createRoom(
+        projectId: project.id,
+        name: 'Kitchen',
+        originalImage: photo,
+      );
+      var picks = 0, captures = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RoomPhotosCard(
+                store: store,
+                room: room,
+                selectedPhotoId: room.originalId,
+                onView: (_) {},
+                includeContext: false,
+                onContextChanged: null,
+                pickPhotos: (_) async {
+                  picks++;
+                  return [photo];
+                },
+                takePhoto: (_) async {
+                  captures++;
+                  return [photo];
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final choose = find.widgetWithText(OutlinedButton, 'Choose photos');
+      final capture = find.widgetWithText(OutlinedButton, 'Take photo');
+      expect(tester.widget<OutlinedButton>(choose).onPressed, isNull);
+      expect(tester.widget<OutlinedButton>(capture).onPressed, isNull);
+      expect(
+        find.textContaining('Free includes 1 chosen original photo'),
+        findsOneWidget,
+      );
+      expect([picks, captures], [0, 0]);
+      store.access.setTestTier(AppTier.standard);
+      await tester.pumpAndSettle();
+      expect(tester.widget<OutlinedButton>(capture).onPressed, isNotNull);
+      await tester.ensureVisible(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      expect([picks, captures], [1, 0]);
+      expect(store.roomById(room.id)!.photoIds, hasLength(2));
+      expect(store.imageFor(room.originalId), orderedEquals(photo));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a stale room-creation shortcut stops before project naming and photo dialogs',
+    (tester) async {
+      final store = tierStore();
+      addTearDown(store.dispose);
+      final project = await store.createProject('Already saved');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => startRoomWithPhotos(context, store),
+                child: const Text('Start shortcut'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Start shortcut'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name your project'), findsNothing);
+      expect(
+        find.textContaining('Free is limited to 1 active project'),
+        findsOneWidget,
+      );
+      expect(store.projects.single.id, project.id);
+      expect(store.roomsFor(project.id), isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'Free deletion warns that its photo allowance is not reset and offers backup',
     (tester) async {

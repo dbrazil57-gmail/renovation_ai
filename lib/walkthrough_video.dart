@@ -12,6 +12,7 @@ String recordingForGuide(String id) => switch (id) {
   'tools' => 'library',
   'saving' => 'saving',
   'paint' => 'paint',
+  'selection' => 'selection',
   'models' || 'model-comparison' => 'models',
   _ => 'design',
 };

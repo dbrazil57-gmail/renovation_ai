@@ -21,6 +21,7 @@ import 'package:renovision_ai/room_start_widgets.dart';
 import 'package:renovision_ai/live_design_screen.dart';
 import 'package:renovision_ai/focus_workspace.dart';
 import 'package:renovision_ai/editors.dart';
+import 'package:renovision_ai/local_paint_screen.dart';
 
 import '../test/support/memory_box.dart';
 import '../test/project_documents_test.dart' show DocumentFiles;
@@ -671,6 +672,150 @@ void main() {
     await recording.frame(2000);
     await recording.finish();
     store.dispose();
+  }, skip: !enabled);
+
+  testWidgets('record advanced surface selection controls', (tester) async {
+    final recording = AppRecording(tester, 'selection');
+    await recording.mount(
+      LocalPaintScreen(
+        source: bedroom,
+        before: bedroom,
+        roomTypeId: 'bedroom',
+        saveDraft: (_) async {},
+        saveVersion: (_, _) async {},
+      ),
+    );
+    recording.caption.value = 'Select chooses an area; + Add includes patches; − Remove unselects them.';
+    await recording.frame(2000);
+    await recording.poster();
+    Future<void> imageTap(double x, double y, String caption) async {
+      final canvas = tester.getRect(find.byKey(const ValueKey('paint-canvas')));
+      recording.caption.value = caption;
+      recording.pointer.value =
+          canvas.topLeft + Offset(canvas.width * x, canvas.height * y);
+      await recording.frame(250);
+      await tester.tapAt(recording.pointer.value!);
+      recording.pointer.value = null;
+      await recording.quiet();
+      await recording.frame(1300);
+    }
+
+    await imageTap(
+      .58,
+      .2,
+      'Tap a clear part of the wall. Check the selected area.',
+    );
+    await recording.tap(
+      find.byKey(const ValueKey('selection-mode-add')),
+      '+ Add keeps the first patch when you tap another.',
+    );
+    await imageTap(
+      .63,
+      .2,
+      'Tap another missed patch. No extra tool is normally needed.',
+    );
+    await recording.tap(
+      find.byKey(const ValueKey('selection-mode-remove')),
+      '− Remove takes an unwanted patch out of the selection.',
+    );
+    await imageTap(
+      .63,
+      .2,
+      'Tap to unselect this patch. The source photo is kept.',
+    );
+    await recording.tap(
+      find.byKey(const ValueKey('selection-mode-add')),
+      'Choose + Add to put a removed patch back.',
+    );
+    await imageTap(
+      .58,
+      .2,
+      'Tap to include the wall again. Undo is also available at the top.',
+    );
+    await recording.tap(
+      find.text('Advanced selection tools'),
+      'Open Advanced only for a difficult edge or patterned surface.',
+    );
+    final sensitivity = find.byKey(const ValueKey('surface-sensitivity'));
+    await recording.bring(sensitivity);
+    recording.caption.value =
+        'Sensitivity changes how far a tap follows similar colours.';
+    recording.pointer.value = tester.getCenter(sensitivity);
+    await recording.frame(500);
+    await tester.drag(sensitivity, const Offset(-35, 0));
+    recording.pointer.value = null;
+    await recording.quiet();
+    await recording.frame(1700);
+    await recording.tap(
+      find.text('Grow selected area'),
+      'Grow is for a thin missed border around the selected patch.',
+    );
+    await recording.tap(
+      find.byKey(const ValueKey('grow-around-outline')),
+      'Grow expands every edge slightly. Check for overspill.',
+    );
+    await recording.tap(
+      find.byTooltip('Undo paint'),
+      'Undo at the top reverses growth or any other recent edit.',
+    );
+    await recording.tap(
+      find.text('Clear surface selection'),
+      'For a manual example, clear the selection first.',
+    );
+    await recording.tap(
+      find.byTooltip('Surface outline'),
+      'Outline is useful when patterned surfaces confuse tap-selection.',
+    );
+    for (final (x, y) in [(.53, .14), (.68, .14), (.68, .38), (.53, .38)]) {
+      await imageTap(
+        x,
+        y,
+        'Tap points around the desired edge; the polygon fills between them.',
+      );
+    }
+    await recording.tap(
+      find.text('Finish outline'),
+      'Finish outline ends this shape and stays in Select.',
+    );
+    await recording.tap(
+      find.byTooltip('Paint brush'),
+      'Add with brush is only for small manual touch-ups.',
+    );
+    var canvas = tester.getRect(find.byKey(const ValueKey('paint-canvas')));
+    recording.caption.value =
+        'Brush adds a narrow strip; use Add area for larger missed patches.';
+    recording.pointer.value =
+        canvas.topLeft + Offset(canvas.width * .52, canvas.height * .18);
+    await recording.frame(400);
+    await tester.dragFrom(
+      recording.pointer.value!,
+      Offset(0, canvas.height * .1),
+    );
+    recording.pointer.value = null;
+    await recording.quiet();
+    await recording.frame(1600);
+    await recording.tap(
+      find.byTooltip('Erase selection'),
+      'Erase removes an overlap from the selection, not from the photo.',
+    );
+    canvas = tester.getRect(find.byKey(const ValueKey('paint-canvas')));
+    await tester.dragFrom(
+      canvas.topLeft + Offset(canvas.width * .52, canvas.height * .18),
+      Offset(0, canvas.height * .1),
+    );
+    await recording.quiet();
+    await recording.frame(1400);
+    await recording.tap(
+      find.text('Advanced selection tools'),
+      'Close Advanced to return to normal tap-selection. Your selection stays.',
+    );
+    await recording.tap(
+      find.text('2 Finish'),
+      'Choose Finish when the area is ready, then choose paint or tiles.',
+    );
+    recording.caption.value = 'These local tools use no AI credits. Save a version to keep the result.';
+    await recording.frame(2300);
+    await recording.finish();
   }, skip: !enabled);
 
   testWidgets('record room deletion, restoration and comparison', (

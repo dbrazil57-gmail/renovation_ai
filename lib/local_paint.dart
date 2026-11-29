@@ -357,7 +357,8 @@ class LocalPaintRecipe {
         totalPoints += parsed.length;
         if (totalPoints > 8192) throw invalid;
         PaintRegion? region;
-        if (kind == PaintMarkKind.region) {
+        if (kind == PaintMarkKind.region ||
+            (kind == PaintMarkKind.erase && op['region'] != null)) {
           if (op['region'] is! Map || parsed.length != 1) throw invalid;
           region = PaintRegion.fromMap(op['region'] as Map);
         } else if (op['region'] != null) {
@@ -676,7 +677,7 @@ PaintRenderResult renderLocalPaint(PaintRenderInput input) {
       numChannels: 1,
     );
     for (final mark in surface.marks) {
-      if (mark.kind == PaintMarkKind.region) {
+      if (mark.region != null) {
         final region = mark.region!;
         final columns = List<int>.generate(
           source.width,
@@ -690,7 +691,8 @@ PaintRenderResult renderLocalPaint(PaintRenderInput input) {
               : (y * (region.height - 1) / (source.height - 1)).round();
           for (var x = 0; x < source.width; x++) {
             if (region.contains(columns[x], row)) {
-              mask.setPixelRgba(x, y, 255, 255, 255, 255);
+              final value = mark.kind == PaintMarkKind.erase ? 0 : 255;
+              mask.setPixelRgba(x, y, value, value, value, 255);
             }
           }
         }

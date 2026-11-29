@@ -1,11 +1,28 @@
 # RenoImagineAI feature status
 
+Free limits and selection controls, **29 November**: Create project is disabled
+at the project quota; new room/camera/photo/Live actions are disabled at their
+room/photo limits. Inline explanations identify the restriction before naming,
+capture or picking files. Controls react to Free/Standard changes. Existing
+viewing, editing of the chosen original and its designs, recovery and allowance
+records are retained; the store still validates every write.
+
+The normal surface controls are now **Select / + Add / − Remove**. Remove taps
+subtract a patch, Add can put it back, and selection changes support Undo/Redo
+and reopening while retaining tile perspective and immutable originals. Labelled
+fallback tools are hidden under Advanced. Directional arrows and duplicate undo
+buttons are removed. Closing Advanced resumes the chosen tap mode. Help includes
+**Selecting difficult surfaces**, a 46.2-second recording of the real widgets,
+and a refreshed 28.7-second basic paint clip. Both are offline, silent/captioned
+and fully decoded during validation. Relevant checks/static analysis pass;
+Chrome source **847b1544f5**, APK unchanged.
+
 Surface-selection workflow, **29 November**: tap/add-area selection and tile
 outlines stay in **1 Select area** until the user chooses **2 Finish**. Boundary,
 sensitivity, growth and full tile-outline controls belong to Select. Its outline
 tool now uses a polygon icon. Finish supports image pan/zoom without selecting
-another area. New rounded growth follows irregular automatic masks; directional
-arrows remain under Advanced, with Undo/Redo. Growth cannot identify real wall
+another area. Rounded growth follows irregular automatic masks; toolbar
+Undo/Redo reverses selection changes. Growth cannot identify real wall
 boundaries. Opacity is under **Blend with original (advanced)**: it lets the old
 surface show through, while colour choices control lighter/darker finishes.
 New surfaces start at 100% and saved opacity stays intact. Affected paint,

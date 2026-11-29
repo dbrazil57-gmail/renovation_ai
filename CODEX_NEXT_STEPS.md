@@ -1,5 +1,29 @@
 # RenoImagineAI next steps
 
+## Free limits, simple selection and advanced video - 29 November 2026
+
+- [x] Grey out Create project at the active project limit, with a readable reason.
+  Check quotas before naming a project/room or opening a native picker. Grey out
+  new room camera/photo/Live actions in Projects and Rooms and spaces when full.
+- [x] Explain the chosen-original allowance beside restricted room photo actions.
+  React immediately to Free/Standard changes; preserve existing work, editing,
+  same-original recovery and the installation ledger. Keep store write guards.
+- [x] Replace the Add area switch with Select / + Add / − Remove. Tapping Remove
+  subtracts a region from the selection; Add puts it back. Preserve outlines,
+  tile perspective, original pixels, saved drafts and Undo/Redo.
+- [x] Keep normal controls small. Hide labelled fallback tools under Advanced;
+  remove directional arrows and duplicate history buttons. Closing Advanced
+  returns to the chosen tap mode without clearing the selected area.
+- [x] Add Help > Selecting difficult surfaces (46.2s) showing real tap/add/remove,
+  sensitivity, Grow, Undo, Outline and Brush/Erase. Refresh basic paint (28.7s).
+  Validate both H.264 MP4s through full decode. Only disposable sample data is used.
+- [x] Pass 91 focused checks for paint/selection, Free/Standard gates, camera/
+  photo paths and help controls; static analysis is clean. Chrome release source
+  847b1544f5 and video byte-range playback are HTTP-verified at localhost:7357.
+  No owner data reset, real AI charge, checkout or APK build.
+- [ ] Owner Chrome acceptance: refresh the existing address; test Free quotas,
+  Select/Add/Remove and both Help videos. New APK remains explicitly on request.
+
 ## Select / Finish workflow and shaped growth - 29 November 2026
 
 - [x] Keep taps, added patches and completed/cancelled tile outlines in Select.

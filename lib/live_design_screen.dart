@@ -21,6 +21,7 @@ import 'room_prompt.dart';
 import 'room_start_widgets.dart';
 import 'store.dart';
 import 'brief_readiness.dart';
+import 'app_access.dart';
 
 /// One camera reference, one consented analysis, then separately confirmed
 /// preview requests. The camera stays in this route; no video is uploaded.
@@ -89,6 +90,12 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
             .firstOrNull;
   bool get hasAnalysis =>
       sourceId != null && draft?.analysis?.sourceImageId == sourceId;
+  String? get captureRestriction =>
+      widget.store.workspaceCreationRestriction(
+        additionalRooms: roomId == null ? 1 : 0,
+        projectId: widget.projectId,
+      ) ??
+      widget.store.newOriginalPhotoRestriction;
   String get settingsKey => jsonEncode([
     room?.colourPaletteId,
     draft?.roomTypeId,
@@ -118,6 +125,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
       draft!.addListener(_changed);
     }
     widget.store.addListener(_changed);
+    widget.store.access.addListener(_changed);
     widget.store.ai.addListener(_changed);
     widget.store.documents.addListener(_changed);
     feed.addListener(_cameraChanged);
@@ -232,6 +240,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
     settle?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.store.removeListener(_changed);
+    widget.store.access.removeListener(_changed);
     widget.store.ai.removeListener(_changed);
     widget.store.documents.removeListener(_changed);
     feed.removeListener(_cameraChanged);
@@ -285,6 +294,10 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
   }
 
   Future<void> _start() async {
+    if (captureRestriction case final reason?) {
+      setState(() => message = reason);
+      return;
+    }
     if (busy ||
         sourceId != null ||
         pendingFrame != null ||
@@ -336,6 +349,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
     });
     _changed();
     try {
+      if (captureRestriction case final reason?) throw AccessFailure(reason);
       final bytes = await feed.capture();
       validateRoomCapture(bytes);
       if (!mounted) return;
@@ -343,6 +357,8 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
       await _saveFrame();
       if (!mounted) return;
       await _analyse();
+    } on AccessFailure catch (error) {
+      if (mounted) setState(() => message = error.message);
     } catch (_) {
       if (mounted) {
         setState(
@@ -727,6 +743,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
               builder: (context, _) => FilledButton.icon(
                 onPressed:
                     busy ||
+                        captureRestriction != null ||
                         feed.phase != RoomCameraPhase.ready ||
                         !widget.store.ai.supportsAnalysis
                     ? null
@@ -735,6 +752,7 @@ class _LiveDesignScreenState extends State<LiveDesignScreen>
                 label: const Text('Start live design'),
               ),
             ),
+          if (captureRestriction case final reason?) Text(reason),
           if (!widget.store.ai.supportsAnalysis)
             const Text('Connect AI in Settings to start analysis.'),
         ] else if (!hasAnalysis) ...[

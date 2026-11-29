@@ -107,7 +107,16 @@ class RoomPhotosCard extends StatefulWidget {
 class _RoomPhotosCardState extends State<RoomPhotosCard> {
   bool busy = false;
   String? message;
+  String? get restriction =>
+      widget.store.workspaceCreationRestriction(
+        projectId: widget.room.projectId,
+      ) ??
+      widget.store.newOriginalPhotoRestriction;
   Future<void> _add({bool camera = false}) async {
+    if (restriction case final reason?) {
+      setState(() => message = reason);
+      return;
+    }
     setState(() {
       busy = true;
       message = null;
@@ -160,109 +169,116 @@ class _RoomPhotosCardState extends State<RoomPhotosCard> {
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Room photos (${widget.room.photoIds.length}/6)',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Add different angles of this same room. The working image sets the output viewpoint; other photos provide context. This does not build a measured 3D room.',
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 12,
-            children: [
-              for (final (index, id) in widget.room.photoIds.indexed)
-                SizedBox(
-                  width: 140,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      InkWell(
-                        onTap: busy ? null : () => widget.onView(id),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: widget.selectedPhotoId == id
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Colors.transparent,
-                              width: 3,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.store, widget.store.access]),
+    builder: (context, _) => Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Room photos (${widget.room.photoIds.length}/6)',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Add different angles of this same room. The working image sets the output viewpoint; other photos provide context. This does not build a measured 3D room.',
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 12,
+              children: [
+                for (final (index, id) in widget.room.photoIds.indexed)
+                  SizedBox(
+                    width: 140,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: busy ? null : () => widget.onView(id),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: widget.selectedPhotoId == id
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Colors.transparent,
+                                width: 3,
+                              ),
+                            ),
+                            child: Image.memory(
+                              widget.store.imageFor(id)!,
+                              width: 134,
+                              height: 85,
+                              cacheWidth: 400,
+                              fit: BoxFit.cover,
                             ),
                           ),
-                          child: Image.memory(
-                            widget.store.imageFor(id)!,
-                            width: 134,
-                            height: 85,
-                            cacheWidth: 400,
-                            fit: BoxFit.cover,
+                        ),
+                        Text(
+                          'View ${index + 1}${id == widget.room.originalId ? ' · original' : ''}',
+                        ),
+                        TextButton(
+                          onPressed: busy || id == widget.room.primaryId
+                              ? null
+                              : () => _primary(id),
+                          child: Text(
+                            id == widget.room.primaryId
+                                ? 'Primary view'
+                                : 'Use as primary',
                           ),
                         ),
-                      ),
-                      Text(
-                        'View ${index + 1}${id == widget.room.originalId ? ' · original' : ''}',
-                      ),
-                      TextButton(
-                        onPressed: busy || id == widget.room.primaryId
-                            ? null
-                            : () => _primary(id),
-                        child: Text(
-                          id == widget.room.primaryId
-                              ? 'Primary view'
-                              : 'Use as primary',
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (supportsRoomCamera)
+              ],
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (supportsRoomCamera)
+                  OutlinedButton.icon(
+                    onPressed:
+                        busy ||
+                            restriction != null ||
+                            widget.room.photoIds.length >=
+                                RenovisionStore.maxRoomPhotos
+                        ? null
+                        : () => _add(camera: true),
+                    icon: const Icon(Icons.camera_alt_outlined),
+                    label: const Text('Take photo'),
+                  ),
                 OutlinedButton.icon(
                   onPressed:
                       busy ||
+                          restriction != null ||
                           widget.room.photoIds.length >=
                               RenovisionStore.maxRoomPhotos
                       ? null
-                      : () => _add(camera: true),
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Take photo'),
+                      : () => _add(),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(busy ? 'Saving photos…' : 'Choose photos'),
                 ),
-              OutlinedButton.icon(
-                onPressed:
-                    busy ||
-                        widget.room.photoIds.length >=
-                            RenovisionStore.maxRoomPhotos
-                    ? null
-                    : () => _add(),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Text(busy ? 'Saving photos…' : 'Choose photos'),
-              ),
-            ],
-          ),
-          if (widget.room.photoIds.length > 1 &&
-              widget.onContextChanged != null)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Include other room photos'),
-              subtitle: const Text(
-                'Also send other angles of this room. The selected photo sets the design viewpoint.',
-              ),
-              value: widget.includeContext,
-              onChanged: widget.onContextChanged,
+              ],
             ),
-          if (message != null) Text(message!),
-        ],
+            if (restriction case final reason?)
+              Text(reason, style: Theme.of(context).textTheme.bodySmall),
+            if (widget.room.photoIds.length > 1 &&
+                widget.onContextChanged != null)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Include other room photos'),
+                subtitle: const Text(
+                  'Also send other angles of this room. The selected photo sets the design viewpoint.',
+                ),
+                value: widget.includeContext,
+                onChanged: widget.onContextChanged,
+              ),
+            if (message != null) Text(message!),
+          ],
+        ),
       ),
     ),
   );

@@ -92,10 +92,9 @@ void main() {
 
       await tapPatch(.25, 1);
       expect(saved!.surfaces.single.coverage, 1);
-      final addArea = find.widgetWithText(
-        SwitchListTile,
-        'Add area to this surface',
-      );
+      expect(find.byKey(const ValueKey('surface-sensitivity')), findsNothing);
+      expect(find.byTooltip('Surface outline'), findsNothing);
+      final addArea = find.byKey(const ValueKey('selection-mode-add'));
       await tester.scrollUntilVisible(
         addArea,
         100,
@@ -106,11 +105,58 @@ void main() {
             .first,
       );
       await tester.ensureVisible(addArea);
-      tester.widget<SwitchListTile>(addArea).onChanged!(true);
+      tester.widget<ChoiceChip>(addArea).onSelected!(true);
       await tester.pumpAndSettle();
       await tapPatch(.75, 2);
-      expect(tester.widget<SwitchListTile>(addArea).value, isTrue);
+      expect(tester.widget<ChoiceChip>(addArea).selected, isTrue);
+      await tester.tap(find.byKey(const ValueKey('selection-mode-remove')));
+      await tester.pumpAndSettle();
+      await tapPatch(.75, 3);
+      expect(saved!.surfaces.single.marks.last.kind, PaintMarkKind.erase);
+      expect(saved!.surfaces.single.marks.last.region, isNotNull);
+      await tester.tap(find.byTooltip('Undo paint'));
+      await settlePaint(tester);
+      expect(saved!.surfaces.single.marks, hasLength(2));
+      await tester.tap(find.byTooltip('Redo paint'));
+      await settlePaint(tester);
+      expect(saved!.surfaces.single.marks, hasLength(3));
+      await tester.ensureVisible(addArea);
+      await tester.pumpAndSettle();
+      await tester.tap(addArea);
+      await tester.pumpAndSettle();
+      await tapPatch(.75, 4);
       final retained = saved!.toMap();
+
+      final advanced = find.text('Advanced selection tools');
+      await tester.scrollUntilVisible(
+        advanced,
+        100,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
+      await tester.ensureVisible(advanced);
+      await tester.pumpAndSettle();
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Move / zoom'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Move / zoom'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(advanced);
+      await tester.pumpAndSettle();
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Move / zoom'), findsNothing);
+      expect(
+        tester
+            .widget<GestureDetector>(find.byKey(const ValueKey('paint-canvas')))
+            .onTapUp,
+        isNotNull,
+      );
+      expect(saved!.toMap(), retained);
 
       await tester.tap(find.text('2 Finish'));
       await settlePaint(tester);
@@ -128,14 +174,14 @@ void main() {
       await tester.tap(find.text('1 Select area'));
       await settlePaint(tester);
       await tester.ensureVisible(addArea);
-      expect(tester.widget<SwitchListTile>(addArea).value, isTrue);
-      expect(saved!.surfaces.single.marks, hasLength(2));
+      expect(tester.widget<ChoiceChip>(addArea).selected, isTrue);
+      expect(saved!.surfaces.single.marks, hasLength(4));
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'boundary adjustment and growth stay open, preserve added patches, and undo each direction',
+    'advanced boundary and rounded growth stay open, preserve patches and use toolbar history',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -217,6 +263,9 @@ void main() {
       expect(find.text('Adjust surface boundary'), findsNothing);
       await tester.tap(find.text('1 Select area'));
       await tester.pumpAndSettle();
+      await reach(find.text('Advanced selection tools'));
+      await tester.tap(find.text('Advanced selection tools'));
+      await tester.pumpAndSettle();
       await reach(find.text('Adjust surface boundary'));
       final sensitivity = find.byKey(const ValueKey('surface-sensitivity'));
       await reach(sensitivity);
@@ -229,12 +278,9 @@ void main() {
       await settlePaint(tester);
       expect(sensitivity, findsOneWidget);
       expect(saved!.surfaces.single.marks, hasLength(2));
-      final addArea = find.widgetWithText(
-        SwitchListTile,
-        'Add area to this surface',
-      );
+      final addArea = find.byKey(const ValueKey('selection-mode-add'));
       await reach(addArea);
-      tester.widget<SwitchListTile>(addArea).onChanged!(true);
+      tester.widget<ChoiceChip>(addArea).onSelected!(true);
       await tester.pumpAndSettle();
       await reach(find.text('Grow selected area'));
       await tester.tap(find.text('Grow selected area'));
@@ -266,45 +312,52 @@ void main() {
         saved!.surfaces.single.marks.first.region!.bits,
         orderedEquals(before),
       );
-      await reach(find.text('Directional growth (advanced)'));
-      await tester.tap(find.text('Directional growth (advanced)'));
-      await tester.pumpAndSettle();
-      await reach(find.byTooltip('Extend selection right'));
-      await tester.tap(find.byTooltip('Extend selection right'));
+      await reach(find.byKey(const ValueKey('grow-around-outline')));
+      await tester.tap(find.byKey(const ValueKey('grow-around-outline')));
+      await ready(
+        tester,
+        () =>
+            saved!.surfaces.single.marks.first.region!.bits.toString() !=
+            before.toString(),
+      );
       await settlePaint(tester);
       expect(
         saved!.surfaces.single.marks.first.region!.bits,
         isNot(orderedEquals(before)),
       );
-      final afterRight = List<int>.of(
+      final afterFirst = List<int>.of(
         saved!.surfaces.single.marks.last.region!.bits,
       );
-      await reach(find.byTooltip('Extend selection left'));
-      await tester.tap(find.byTooltip('Extend selection left'));
+      await tester.tap(find.byKey(const ValueKey('grow-around-outline')));
+      await ready(
+        tester,
+        () =>
+            saved!.surfaces.single.marks.last.region!.bits.toString() !=
+            afterFirst.toString(),
+      );
       await settlePaint(tester);
       expect(
         saved!.surfaces.single.marks.last.region!.bits,
-        isNot(orderedEquals(afterRight)),
+        isNot(orderedEquals(afterFirst)),
       );
-      final afterLeft = List<int>.of(
+      final afterSecond = List<int>.of(
         saved!.surfaces.single.marks.last.region!.bits,
       );
-      await reach(find.byKey(const ValueKey('boundary-undo')));
-      await tester.tap(find.byKey(const ValueKey('boundary-undo')));
+      await tester.tap(find.byTooltip('Undo paint'));
       await settlePaint(tester);
       expect(
         saved!.surfaces.single.marks.last.region!.bits,
-        orderedEquals(afterRight),
+        orderedEquals(afterFirst),
       );
-      await tester.tap(find.byKey(const ValueKey('boundary-redo')));
+      await tester.tap(find.byTooltip('Redo paint'));
       await settlePaint(tester);
       expect(
         saved!.surfaces.single.marks.last.region!.bits,
-        orderedEquals(afterLeft),
+        orderedEquals(afterSecond),
       );
       expect(distance, findsOneWidget);
       await reach(addArea);
-      expect(tester.widget<SwitchListTile>(addArea).value, isTrue);
+      expect(tester.widget<ChoiceChip>(addArea).selected, isTrue);
       await tester.tap(find.text('2 Finish'));
       await tester.pumpAndSettle();
       expect(distance, findsNothing);
@@ -316,7 +369,7 @@ void main() {
       expect(distance, findsOneWidget);
       expect(tester.widget<Slider>(distance).value, 3);
       await reach(addArea);
-      expect(tester.widget<SwitchListTile>(addArea).value, isTrue);
+      expect(tester.widget<ChoiceChip>(addArea).selected, isTrue);
       expect(tester.takeException(), isNull);
     },
   );
@@ -611,6 +664,10 @@ void main() {
       await settlePaint(tester);
       await tester.tap(find.text('1 Select area'));
       await settlePaint(tester);
+      await tester.ensureVisible(find.text('Advanced selection tools'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Advanced selection tools'));
+      await tester.pumpAndSettle();
       final outline = find.text('Outline full splashback');
       if (outline.evaluate().isEmpty) {
         await tester.scrollUntilVisible(
