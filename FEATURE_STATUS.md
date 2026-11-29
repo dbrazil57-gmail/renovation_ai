@@ -1,5 +1,14 @@
 # RenoImagineAI feature status
 
+Paint/tile selection, **29 November**: Colours & tiles now shows each surface's
+finish below its name (for example Wall 1 / Paint or Wall 1 / Wall tiles).
+Selected Paint / Wall tiles / Splashback tiles pills identify the current mode.
+Paint restores the same selected area to paint, retaining its outline and colour;
+custom names and other layers remain intact. Saved drafts and Undo/Redo reflect
+the actual finish. Bathroom/shower tile choices remain available. This local
+editor is available in Free and makes no AI request. All 26 paint/selection tests
+and static analysis pass. Chrome source: 5b18eae2fb; APK unchanged.
+
 Original-photo selection, **29 November**: choosing Original or another room
 photo selects **Room / New design**. This also applies when reselecting Original
 from Style. Generated/local design selection retains its refinement behaviour;

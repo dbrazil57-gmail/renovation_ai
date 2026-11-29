@@ -1,5 +1,13 @@
 # RenoImagineAI
 
+**Paint/tile selection, 29 November:** Colours & tiles identifies each surface's
+current finish beneath its name. Selected Paint / Wall tiles / Splashback tiles
+pills show the active mode; Paint returns the same area to paint without losing
+its outline or colour. Custom names, other layers and saved drafts are retained.
+All **26 paint/selection tests** and static analysis pass; Chrome release source
+**5b18eae2fb**. No new APK. See the
+[finish-switching checks](docs/TESTING_GUIDE.md#paint--tile-finish-selection---29-november-2026).
+
 **Original-photo default, 29 November:** clicking Original or another original
 room photo selects **Room / New design**. Generated/local designs retain their
 refinement behaviour. Sixteen focused checks and static analysis pass; Chrome

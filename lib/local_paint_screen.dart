@@ -174,6 +174,23 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
       RegExp(r'^(Wall|Floor|Splashback|Bathroom wall|Shower wall) \d+$')
           .hasMatch(wall.name);
 
+  String surfaceFinishLabel(PaintSurface surface) {
+    if (surface.finish == LocalFinish.paint) return 'Paint';
+    return switch (surface.kind) {
+      LocalSurfaceKind.floor => 'Floor tiles',
+      LocalSurfaceKind.splashback => 'Splashback tiles',
+      LocalSurfaceKind.wall => 'Wall tiles',
+    };
+  }
+
+  void applyPaint() {
+    if (wall.finish == LocalFinish.paint) return;
+    // Paint and tiles are alternative finishes for this same selected surface.
+    // Keep its name, outline, colour and other saved layers intact.
+    changeWall(wall.copyWith(finish: LocalFinish.paint));
+    setState(() => showSelection = false);
+  }
+
   void applyWallTiles(LocalSurfaceKind kind, {bool shower = false}) {
     final bathroom = roomFeatureProfile(widget.roomTypeId) == 'bathroom';
     final name = shower
@@ -208,25 +225,54 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
     return Wrap(
       spacing: 6,
       children: [
-        ActionChip(
+        ChoiceChip(
+          key: const ValueKey('surface-finish-paint'),
+          avatar: const Icon(Icons.format_paint_outlined, size: 18),
+          label: const Text('Paint'),
+          selected: wall.finish == LocalFinish.paint,
+          tooltip: 'Use paint on this same selected area. Its outline and colour are kept.',
+          onSelected: (value) {
+            if (value) applyPaint();
+          },
+        ),
+        ChoiceChip(
+          key: const ValueKey('surface-finish-wall-tiles'),
           avatar: const Icon(Icons.grid_view_outlined, size: 18),
           label: Text(bathroom ? 'Bathroom wall tiles' : 'Wall tiles'),
+          selected:
+              wall.kind == LocalSurfaceKind.wall &&
+              wall.finish != LocalFinish.paint &&
+              !wall.name.startsWith('Shower wall '),
           tooltip:
               'Apply tiles to the selected wall area. The selection is reused.',
-          onPressed: () => applyWallTiles(LocalSurfaceKind.wall),
+          onSelected: (value) {
+            if (value) applyWallTiles(LocalSurfaceKind.wall);
+          },
         ),
         if (const ['kitchen', 'pantry', 'laundry'].contains(profile))
-          ActionChip(
+          ChoiceChip(
+            key: const ValueKey('surface-finish-splashback-tiles'),
             label: const Text('Splashback tiles'),
+            selected:
+                wall.kind == LocalSurfaceKind.splashback &&
+                wall.finish != LocalFinish.paint,
             tooltip: 'Try subway tiles on the selected splashback. Change pattern or colour below.',
-            onPressed: () => applyWallTiles(LocalSurfaceKind.splashback),
+            onSelected: (value) {
+              if (value) applyWallTiles(LocalSurfaceKind.splashback);
+            },
           ),
         if (const ['bathroom', 'ensuite'].contains(widget.roomTypeId))
-          ActionChip(
+          ChoiceChip(
+            key: const ValueKey('surface-finish-shower-tiles'),
             label: const Text('Shower wall tiles'),
+            selected:
+                wall.kind == LocalSurfaceKind.wall &&
+                wall.finish != LocalFinish.paint &&
+                wall.name.startsWith('Shower wall '),
             tooltip: 'Select the shower wall area first. Fittings outside the selection stay unchanged in this local preview.',
-            onPressed: () =>
-                applyWallTiles(LocalSurfaceKind.wall, shower: true),
+            onSelected: (value) {
+              if (value) applyWallTiles(LocalSurfaceKind.wall, shower: true);
+            },
           ),
       ],
     );
@@ -796,7 +842,18 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
                 children: [
                   for (var i = 0; i < recipe!.surfaces.length; i++)
                     ChoiceChip(
-                      label: Text(recipe!.surfaces[i].name),
+                      key: ValueKey('surface-layer-$i'),
+                      label: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(recipe!.surfaces[i].name),
+                          Text(
+                            surfaceFinishLabel(recipe!.surfaces[i]),
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
                       selected: selected == i,
                       onSelected: (_) => setState(() {
                         selected = i;
@@ -1413,7 +1470,7 @@ class _LocalPaintScreenState extends State<LocalPaintScreen>
             ),
             HelpIcon(
               title: 'Colours & tiles',
-              message: 'Select a wall, floor or splashback and check its boundary. In Finish, use Wall tiles, kitchen Splashback tiles, or bathroom/Shower wall tiles shortcuts, then choose a pattern and colour. Add a separate surface layer to keep wall and floor choices independent. Changing colour or pattern reuses the same selection and makes no AI request. Selection uses connected colours and edges; similar surfaces can merge. Use sensitivity, outline or erase for difficult edges and patterned tiles. For patterned splashbacks, Outline full splashback covers the reviewed four-corner area including grout gaps. Grow selected area expands in a chosen direction; Finish opacity changes strength, not area. Tile scale and rotation are approximate visual guidance, not measured installation dimensions or a product catalogue. Delete one surface or all layers, even after reopening. Review and send AI polish saves all local finishes and opens Refine for review. Polish with AI then opens the sending confirmation; only confirmed generation uses your paid AI connection. AI may change unselected details. Undo lasts for this editing session. Back keeps your draft; Save version preserves the original and approval. Colours are approximate.',
+              message: 'Select a wall, floor or splashback and check its boundary. Each surface shows its current finish below its name. In Finish, the selected Paint, Wall tiles or Splashback tiles pill shows the active mode. Select Paint to switch the same area back to paint without clearing its outline or colour. Bathroom/Shower wall tile shortcuts are also available where appropriate. Add a separate surface layer to keep wall and floor choices independent. Changing colour or pattern makes no AI request. Selection uses connected colours and edges; similar surfaces can merge. Use sensitivity, outline or erase for difficult edges and patterned tiles. For patterned splashbacks, Outline full splashback covers the reviewed four-corner area including grout gaps. Grow selected area expands in a chosen direction; Finish opacity changes strength, not area. Tile scale and rotation are approximate visual guidance, not measured installation dimensions or a product catalogue. Delete one surface or all layers, even after reopening. Review and send AI polish saves all local finishes and opens Refine for review. Polish with AI opens the sending confirmation; only confirmed generation uses your paid AI connection. AI may change unselected details. Undo lasts for this editing session. Back keeps your draft; Save version preserves the original and approval. Colours are approximate.',
             ),
           ],
         ),

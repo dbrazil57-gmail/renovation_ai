@@ -707,6 +707,120 @@ void main() {
     },
   );
 
+  for (final name in ['Wall 1', 'Dining wall']) {
+    testWidgets(
+      '$name shows its active finish and can return from tiles to paint without losing selections',
+      (tester) async {
+        LocalPaintRecipe? saved;
+        final first = recipe().surfaces.single.copyWith(name: name);
+        final other = first.copyWith(name: 'Other wall', rgb: 0xE8DECE);
+        final initial = LocalPaintRecipe(
+          width: 80,
+          height: 60,
+          surfaces: [first, other],
+        );
+        const paintKey = ValueKey('surface-finish-paint');
+        const wallKey = ValueKey('surface-finish-wall-tiles');
+        const splashbackKey = ValueKey('surface-finish-splashback-tiles');
+        final layer = find.byKey(const ValueKey('surface-layer-0'));
+
+        void expectFinish(ValueKey<String> selectedKey, String label) {
+          for (final key in [paintKey, wallKey, splashbackKey]) {
+            expect(
+              tester.widget<ChoiceChip>(find.byKey(key)).selected,
+              key == selectedKey,
+            );
+          }
+          expect(
+            find.descendant(of: layer, matching: find.text(label)),
+            findsOneWidget,
+          );
+        }
+
+        void expectSelectionsKept() {
+          expect(saved!.surfaces.length, 2);
+          expect(saved!.surfaces.first.rgb, first.rgb);
+          expect(
+            saved!.surfaces.first.marks.map((mark) => mark.toMap()).toList(),
+            first.marks.map((mark) => mark.toMap()).toList(),
+          );
+          expect(saved!.surfaces.last.toMap(), other.toMap());
+          if (name == 'Dining wall') {
+            expect(saved!.surfaces.first.name, name);
+          }
+        }
+
+        Future<void> finishPreview() async {
+          await tester.pump(const Duration(milliseconds: 700));
+          await waitFor(
+            tester,
+            () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
+          );
+        }
+
+        Future<void> show(int key) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: LocalPaintScreen(
+                key: ValueKey(key),
+                roomTypeId: 'kitchen',
+                source: original,
+                before: original,
+                initial: LocalPaintRecipe.fromMap((saved ?? initial).toMap()),
+                initialPanel: 1,
+                saveDraft: (value) async {
+                  saved = value;
+                },
+                saveVersion: (_, _) async {},
+              ),
+            ),
+          );
+          await tester.pump();
+          await waitFor(
+            tester,
+            () => find.byKey(paintKey).evaluate().isNotEmpty,
+          );
+          await finishPreview();
+        }
+
+        Future<void> choose(ValueKey<String> key, LocalFinish finish) async {
+          await Scrollable.ensureVisible(tester.element(find.byKey(key)));
+          await tester.pump();
+          await tester.tap(find.byKey(key));
+          await finishPreview();
+          await waitFor(tester, () => saved?.surfaces.first.finish == finish);
+          expectSelectionsKept();
+        }
+
+        await show(1);
+        expectFinish(paintKey, 'Paint');
+        await choose(wallKey, LocalFinish.rectangleTiles);
+        expectFinish(wallKey, 'Wall tiles');
+        await choose(splashbackKey, LocalFinish.brickTiles);
+        expectFinish(splashbackKey, 'Splashback tiles');
+
+        // Read a saved tiled draft back into a new editor, then return to paint.
+        await show(2);
+        expectFinish(splashbackKey, 'Splashback tiles');
+        await choose(paintKey, LocalFinish.paint);
+        expectFinish(paintKey, 'Paint');
+
+        await tester.tap(find.byTooltip('Undo paint'));
+        await finishPreview();
+        expectFinish(splashbackKey, 'Splashback tiles');
+        await tester.tap(find.byTooltip('Redo paint'));
+        await finishPreview();
+        expectFinish(paintKey, 'Paint');
+        expectSelectionsKept();
+
+        await show(3);
+        expectFinish(paintKey, 'Paint');
+        expectSelectionsKept();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final (type, shortcut, expectedKind, expectedFinish, expectedName) in [
     (
       'kitchen',

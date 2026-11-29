@@ -1,5 +1,21 @@
 # Testing and storage reference
 
+## Paint / tile finish selection - 29 November 2026
+
+1. In Free, open Colours & tiles on a generated design and select an area.
+   In Finish, Paint should be selected; its surface chip shows its name and Paint.
+2. Select Wall tiles: the surface chip should now show Wall tiles and that finish
+   pill should be selected. In a kitchen, repeat with Splashback tiles.
+3. Select Paint to return the same area to paint. Its outline and colour must
+   remain; unrelated surface layers and custom names must be retained.
+4. Try Undo/Redo, then leave and reopen the editor. The selected finish pill and
+   surface subtitle must match the saved finish. Switching makes no AI request.
+
+Automated verification: all **26 paint/selection tests** pass, including default
+and custom surface names, saved recipe round trips, other-layer preservation,
+Undo/Redo and small-screen/enlarged-text layouts. Static analysis is clean.
+Chrome release source: **5b18eae2fb**. Existing phone APK is unchanged.
+
 Original-photo default, **29 November**: in the design workspace, choose Style
 or Refine, then click Original. Expect Room and New design, the original preview,
 retained style/palette/versions and no AI request. Repeat while Original is already

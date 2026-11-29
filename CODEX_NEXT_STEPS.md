@@ -1,5 +1,19 @@
 # RenoImagineAI next steps
 
+## Clear paint / tile finish selection - 29 November 2026
+
+- [x] Show each surface's current finish beneath its name. Replace tile action
+  shortcuts with selected Paint / Wall tiles / Splashback tiles choices;
+  retain the bathroom/shower options where applicable.
+- [x] Switch the same selected area back to Paint without clearing its outline,
+  colour, custom name or other layers. Derive the active choice from the saved
+  finish, including after reopening and Undo/Redo. No AI request is involved.
+- [x] Pass all 26 paint/selection tests, including two new finish-switching
+  regressions, saved draft round trips and small-screen/enlarged-text layouts.
+  Static analysis is clean. Chrome release source: 5b18eae2fb.
+- [ ] Owner acceptance: switch Paint / Wall tiles / Splashback tiles on a Free
+  design, return to Paint and reopen. APK packaging remains on request.
+
 ## Original-photo workspace default - 29 November 2026
 
 - [x] Clicking Original or another room-photo source now selects the Room tab
