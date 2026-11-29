@@ -1,5 +1,21 @@
 # RenoImagineAI
 
+**Android test release, 29 November: 1.0.22+23** —
+[Download the APK](output/mobile-test/renovision-test-1.0.22.apk).
+Includes all Chrome changes accepted by the owner today (source **e9a0ed5890**).
+Install over the existing app; do not uninstall or clear storage. The package and
+signing identity match 1.0.21. One private APK includes Settings > Tier testing >
+Off / Free / Standard. Free and Standard share separate persistent test projects;
+Off returns to normal projects. AI provider usage remains separately billed.
+
+All **549 tests** and static analysis pass. Package verification and native
+Free/Standard/Off, in-place update and restart checks pass with existing projects
+and design history retained. Real paid subscriptions are **not live**: client
+permissions and signed licence/expiry checks are prepared, but the official
+Samsung SDK/products, HTTPS receipt verification and end-to-end purchase,
+renewal/cancellation/recovery testing still need integration. A seller-account
+link alone does not complete payments. The public build must disable tier testing.
+
 **Consistent information panels, 29 November:** Help and information icons now
 use short headed sections, selectable 13-point body text and shorter hover hints.
 This includes navigation, saving, styles, AI/key/cost details, saved designs,

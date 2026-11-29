@@ -1,5 +1,38 @@
 # Testing and storage reference
 
+## Android 1.0.22 acceptance - 29 November 2026
+
+The owner accepted current Chrome changes. Install
+[1.0.22+23](../output/mobile-test/renovision-test-1.0.22.apk), source
+**e9a0ed5890**, over the existing app. Do not uninstall or clear storage.
+
+1. Confirm normal projects, rooms, images, settings and provider connection remain.
+2. Settings > Tier testing: Free opens the separate test workspace; Standard
+   unlocks the same test work; Off returns to normal projects. No second APK is
+   needed. If test projects are initially empty, normal projects have not vanished.
+   AI requests still use the user's key and provider billing after confirmation.
+3. Test Free creation limits and editing of the chosen original/designs. Switch
+   to Standard and back; saved work and photo allowance must remain intact.
+4. Check saved designs open the workspace, Original selects Room / New design,
+   Home navigation, Paint / Wall tiles / Splashback tiles, Select / Add / Remove,
+   exact outlined removal, Grow and Undo/Redo. Save, close and reopen a draft.
+5. Check smaller branding, room-first names on the next planned generation,
+   information panels and both surface-help videos. Exercise real phone camera,
+   gallery, rotation and AI/provider results separately from the offline checks.
+
+All 549 Flutter tests and static analysis pass. APK signature matches 1.0.21;
+metadata/permissions, public assets, private-file exclusion, backup-disabled
+manifest and 16KB ELF/ZIP checks pass. Emulator update, Free/Standard/Off and restart
+retain both existing projects and image usage history. No paid AI or purchase ran.
+Size **88,673,200 bytes**. SHA256:
+`F4C3E907607CFA9A207A209248DF3B80E91E015EFA0BAC59CD2B64AEE03374A5`.
+Evidence: `output/mobile-test/test-1.0.22.log`, `analyze-1.0.22.log`,
+`verification-1.0.22.log`, `smoke-final-1.0.22.log` and `rv22-*.png/xml`.
+
+This is a private testing build, not a production subscription package. Samsung
+SDK/products and a production verification service remain unfinished. Public
+builds must hide/reject the tier switch and complete real billing acceptance.
+
 ## Consistent information layout - 29 November 2026
 
 Refresh localhost:7357 (source **e9a0ed5890**). Open information in Projects,

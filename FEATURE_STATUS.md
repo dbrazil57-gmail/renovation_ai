@@ -1,5 +1,20 @@
 # RenoImagineAI feature status
 
+Android **1.0.22+23**, **29 November**: all owner-accepted Chrome updates are
+packaged from source **e9a0ed5890** in one private APK. Settings > Tier testing
+offers Off / Free / Standard. Test projects are isolated; Off returns to normal
+storage. Signature/package match 1.0.21, and native update, tier switching and
+restart retain both existing emulator projects and the three-image usage history.
+All 549 Flutter tests and static analysis pass. APK metadata, current public
+assets, private-file exclusion and 16KB native/ZIP alignment checks pass.
+
+Paid-subscription status: feature limits, signed installation-bound entitlement
+validation, expiry/refresh checks and a Samsung adapter contract are implemented.
+The actual Samsung SDK is not bundled, no real checkout is active, and production
+verification/renewal/cancellation/recovery infrastructure is not connected. Seller
+approval/account details alone do not make this ready for paid release. Private
+tier simulation must remain absent from the public/store build.
+
 Information layout, **29 November**: all context-help entry points now use short
 labelled sections, smaller selectable paragraphs and concise hover summaries.
 Shared content is forwarded through both toolbar icons and More tools. Saving,

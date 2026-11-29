@@ -1,5 +1,27 @@
 # RenoImagineAI next steps
 
+## Android test release 1.0.22 - 29 November 2026
+
+- [x] Owner confirms all current Chrome changes tested. Package the same source
+  e9a0ed5890 as 1.0.22+23, with private mode explicit and Free/Standard/Off enabled.
+  Use one APK; keep normal projects separate from persistent tier-test projects.
+- [x] Pass all 549 tests and static analysis. Verify matching package/signature,
+  version, optional camera/internet permissions, current public assets, private
+  file exclusion, backup-disabled manifest and 16KB native/ZIP alignment.
+- [x] Native emulator: update 1.0.21 in place, activate Free then Standard, return
+  Off to normal storage and restart. Both existing projects and image usage
+  history survive. No uninstall, storage reset, real AI call or purchase.
+- [x] Preserve the 12 earlier APK files. Publish the versioned APK and checksum,
+  and update the usual latest alias. SHA256:
+  F4C3E907607CFA9A207A209248DF3B80E91E015EFA0BAC59CD2B64AEE03374A5.
+- [ ] Owner S21 acceptance: install over existing app, test tier switching and
+  current selection/editor/workflow changes. Camera/provider testing stays on
+  the physical phone; simulator success does not complete this acceptance.
+- [ ] Paid release is not turnkey: finish official Samsung SDK/product setup,
+  production HTTPS receipt/subscription verification, terms/pricing, signing and
+  purchase/renewal/cancellation/recovery tests. A seller-account link alone is
+  insufficient. Public builds must hide/reject the private tier simulator.
+
 ## Consistent information screens - 29 November 2026
 
 - [x] Audit information icons and toolbar Help. Replace dense explanations with
@@ -13,8 +35,7 @@
   enlarged-text phone/desktop and overflow paths. Visually inspect two disposable
   phone captures; static analysis is clean. Chrome source e9a0ed5890 is verified
   at localhost:7357. Preserve data, prompts and access rules; no new APK.
-- [ ] Owner acceptance: open several information icons in the refreshed Chrome
-  app. Phone packaging remains on explicit request.
+- [x] Owner reports current Chrome changes tested. Included in requested APK 1.0.22.
 
 ## Short room-first design names - 29 November 2026
 
@@ -24,7 +45,7 @@
 - [x] Preserve existing saved titles, data and AI prompts. Pass all 60 existing
   setup/concept/refinement/Live checks and static analysis. Chrome source
   b2feeca19d is HTTP-verified at the same localhost:7357. No new APK.
-- [ ] Owner acceptance: inspect labels after the next planned generation.
+- [x] Owner reports current Chrome changes tested. Included in requested APK 1.0.22.
 
 ## Free limits, restored tools and bounded selection - 29 November 2026
 
@@ -54,9 +75,8 @@
   flows; static analysis is clean. Chrome release source 02fddc29de and video
   byte-range playback are HTTP-verified at localhost:7357.
   No owner data reset, real AI charge, checkout or APK build.
-- [ ] Owner Chrome acceptance: refresh the existing address; test Free quotas,
-  Select/Add/Remove, exact outlined exclusions, readable information and both
-  Help videos. New APK remains explicitly on request.
+- [x] Owner reports Chrome acceptance of Free quotas, selection, information and
+  help updates. Included in requested APK 1.0.22; S21 acceptance remains above.
 
 ## Select / Finish workflow and shaped growth - 29 November 2026
 
@@ -72,8 +92,7 @@
   100%; retain saved opacity. Use colour selection for lighter/darker finishes.
 - [x] Verify affected paint, selection, refinement and saved-page checks; static
   analysis is clean. Chrome release source: 3d8f7325b5. No new APK requested.
-- [ ] Owner acceptance: add several missed patches without leaving Select, grow
-  an irregular boundary, then choose Finish and reopen the saved draft.
+- [x] Owner reports current Chrome changes tested. Included in requested APK 1.0.22.
 
 ## Selectable deletion confirmation names - 29 November 2026
 
@@ -93,8 +112,7 @@
 - [x] Pass all 26 paint/selection tests, including two new finish-switching
   regressions, saved draft round trips and small-screen/enlarged-text layouts.
   Static analysis is clean. Chrome release source: 5b18eae2fb.
-- [ ] Owner acceptance: switch Paint / Wall tiles / Splashback tiles on a Free
-  design, return to Paint and reopen. APK packaging remains on request.
+- [x] Owner reports current Chrome changes tested. Included in requested APK 1.0.22.
 
 ## Original-photo workspace default - 29 November 2026
 
@@ -125,7 +143,7 @@
   using synthetic images. All 530 tests and static analysis pass. Chrome release
   source 5f6d838820 is built and HTTP-verified at the existing localhost:7357.
   The phone APK checksum is unchanged; no owner storage was reset.
-- [ ] Owner retest in Chrome after the update; APK packaging remains on request.
+- [x] Owner reports current Chrome changes tested. Included in requested APK 1.0.22.
 
 ## Private tier simulator - 29 November 2026
 

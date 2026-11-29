@@ -1,5 +1,26 @@
 # RenoImagineAI - store release guide
 
+## Subscription readiness after APK 1.0.22 - 29 November 2026
+
+The owner accepted the current Chrome changes and requested one Android APK with
+Free/Standard testing. Private **1.0.22+23**, source **e9a0ed5890**, includes that
+switch. This is not a store-ready paid-subscription build.
+
+| Mechanism | Actual status |
+| --- | --- |
+| Free/Standard limits, feature permissions and private tier simulation | Implemented and tested; available in this APK |
+| Signed installation-bound grants, expiry/refresh and client verification | Implemented and tested with synthetic grants/services |
+| Samsung purchase/owned-purchase adapter contract | Prepared; official native SDK is not bundled or connected |
+| Real checkout and registered subscription products | Not active; seller setup, product/price/renewal terms and SDK integration remain |
+| Production receipt/subscription verification and signed-grant service | Not hosted/connected; needs secure server configuration and keys |
+| Real renewal, cancellation/refund, expiry and restore/transfer acceptance | Not completed; requires production integration and store testing |
+
+Adding a seller-account link alone does not complete these mechanisms. A public
+build must hide/reject private tier simulation, use the approved production
+identity/signing and verifier configuration, and pass real billing acceptance.
+BYO AI usage is separate from payment for the app; providers still charge the
+user's AI account. No account connection, deployment or real charge was made.
+
 Private builds now provide Settings > Tier testing > Off/Free/Standard for
 feature acceptance before Samsung is configured. It uses isolated persistent
 project/photo storage and session-only credential copies. Actual public limits
