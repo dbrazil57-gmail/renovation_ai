@@ -43,7 +43,12 @@ class DeleteRoomButton extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Text('Type ${room.displayName} to confirm.'),
+                const Text('Copy or type this name to confirm:'),
+                SelectableText(
+                  room.displayName,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   key: const ValueKey('delete-room-name'),
                   enabled: !busy,

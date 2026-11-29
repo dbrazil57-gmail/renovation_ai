@@ -1,5 +1,11 @@
 # RenoImagineAI feature status
 
+Delete confirmations, **29 November**: room, project and permanent archive
+dialogs show the exact name as selectable text above the confirmation field.
+Copy/paste is supported; confirmation and recovery requirements remain.
+All 19 existing deletion/management tests and static analysis pass.
+Chrome source: 75f90474bd; APK unchanged.
+
 Paint/tile selection, **29 November**: Colours & tiles now shows each surface's
 finish below its name (for example Wall 1 / Paint or Wall 1 / Wall tiles).
 Selected Paint / Wall tiles / Splashback tiles pills identify the current mode.

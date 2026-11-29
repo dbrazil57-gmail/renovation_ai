@@ -156,12 +156,16 @@ class ProjectManagementButton extends StatelessWidget {
                     ProjectFileControls(store: store, projectId: project.id),
                   ],
                 ),
+                const Text('Copy or type this name to confirm:'),
+                SelectableText(
+                  project.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   key: ValueKey('confirm-project-${project.id}'),
                   onChanged: (value) => change(() => typed = value),
-                  decoration: InputDecoration(
-                    labelText: 'Type ${project.name} to confirm',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Project name'),
                 ),
                 if (error.isNotEmpty) Text(error),
               ],

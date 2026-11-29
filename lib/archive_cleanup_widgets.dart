@@ -238,13 +238,17 @@ class _DeleteArchiveDialogState extends State<_DeleteArchiveDialog> {
                         : (value) =>
                               setState(() => downloadChecked = value == true),
                   ),
+                const Text('Copy or type this name to confirm:'),
+                SelectableText(
+                  widget.plan.project.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   key: const ValueKey('archive-delete-name'),
                   enabled: !busy,
                   onChanged: (value) => setState(() => typed = value),
-                  decoration: InputDecoration(
-                    labelText: 'Type ${widget.plan.project.name} to confirm',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Project name'),
                 ),
               ],
               if (message.isNotEmpty) ...[

@@ -1,5 +1,12 @@
 # RenoImagineAI next steps
 
+## Selectable deletion confirmation names - 29 November 2026
+
+- [x] Make the exact room/project name selectable above its confirmation field,
+  including permanent archive cleanup, so it can be copied and pasted.
+- [x] Pass 19 existing room/project/archive checks and static analysis. Exact-name
+  confirmation and backup/recovery choices remain. Chrome source: 75f90474bd.
+
 ## Clear paint / tile finish selection - 29 November 2026
 
 - [x] Show each surface's current finish beneath its name. Replace tile action

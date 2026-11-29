@@ -1,5 +1,11 @@
 # Testing and storage reference
 
+Deletion confirmation, **29 November**: open room/project deletion (or archived
+project cleanup after the backup choice), select the displayed name and copy it.
+Paste it into the name field: the confirmation action becomes available. Cancel
+to leave real data intact. Existing 19 room/project/archive tests and static
+analysis pass; Chrome source **75f90474bd**. Phone packaging remains on request.
+
 ## Paint / tile finish selection - 29 November 2026
 
 1. In Free, open Colours & tiles on a generated design and select an area.
