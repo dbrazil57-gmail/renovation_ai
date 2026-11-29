@@ -22,8 +22,95 @@ import 'screen_toolbar.dart';
 import 'room_save_widgets.dart';
 import 'brief_readiness.dart';
 import 'app_session.dart';
+import 'app_notices.dart';
+import 'ai_usage.dart';
+import 'ai_usage_widgets.dart';
 
 enum _SetupExit { previous, workspace, rooms, projects }
+
+/// Saved versions, rather than the transient generation card, are the source of
+/// truth. They remain available across setup steps, navigation and restarts.
+class _SetupSavedDesigns extends StatelessWidget {
+  final RenovisionStore store;
+  final String roomId;
+  final bool enabled;
+  final ValueChanged<DesignVersion> onOpen;
+  const _SetupSavedDesigns({
+    required this.store,
+    required this.roomId,
+    required this.enabled,
+    required this.onOpen,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final designs = store.designsFor(roomId);
+    if (designs.isEmpty) return const SizedBox.shrink();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Saved designs (${designs.length})',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const Text(
+              'Tap a design to open paint, crop, markup and refinement tools.',
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 116,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: designs.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final design = designs[index],
+                      bytes = store.imageFor(designs[index].imageId);
+                  return SizedBox(
+                    width: 148,
+                    child: Tooltip(
+                      message: 'Edit ${design.title}',
+                      child: InkWell(
+                        key: ValueKey('setup-edit-design-${design.id}'),
+                        onTap: enabled ? () => onOpen(design) : null,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: bytes == null
+                                    ? const Icon(Icons.broken_image_outlined)
+                                    : Image.memory(
+                                        bytes,
+                                        fit: BoxFit.cover,
+                                        cacheWidth: 300,
+                                        gaplessPlayback: true,
+                                      ),
+                              ),
+                            ),
+                            Text(
+                              design.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class RoomSetupScreen extends StatefulWidget {
   final RenovisionStore store;
@@ -55,6 +142,13 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
   String? message, designId;
   RenovationRoom get room => widget.store.roomById(widget.roomId)!;
   int get step => room.setupStep;
+  DesignVersion? get selectedDesign {
+    final designs = widget.store.designsFor(widget.roomId);
+    return designs.where((d) => d.id == designId).firstOrNull ??
+        designs.where((d) => d.id == room.approvedDesignId).firstOrNull ??
+        designs.firstOrNull;
+  }
+
   static const steps = [
     'Room photos',
     'Design direction',
@@ -127,7 +221,16 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
         await widget.store.updateRoom(room.copyWith(setupComplete: true));
       }
       if (widget.store.documents.linked(room.projectId)) {
-        await widget.store.documents.save(room.projectId);
+        try {
+          await widget.store.documents.save(room.projectId);
+        } catch (_) {
+          if (mounted) {
+            showAppNotice(
+              context,
+              'Saved locally. The project file could not be updated; retry Save project when its location is available.',
+            );
+          }
+        }
       }
       if (!mounted) return;
       if (destination == _SetupExit.projects) {
@@ -148,16 +251,15 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
           );
         }
       } else if (widget.returnToWorkspace) {
-        Navigator.pop(context, designId);
+        Navigator.pop(
+          context,
+          destination == _SetupExit.workspace ? selectedDesign?.id : designId,
+        );
       } else if (destination == _SetupExit.workspace) {
         Navigator.pushReplacement<void, void>(
           context,
           MaterialPageRoute(
-            builder: (_) => widget.workspace(
-              designId != null && widget.store.isDesignDeleted(designId!)
-                  ? null
-                  : designId,
-            ),
+            builder: (_) => widget.workspace(selectedDesign?.id),
           ),
         );
       } else {
@@ -225,6 +327,12 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
       precise: draft.preciseEdit,
       title: draft.preciseEdit ? 'AI precision edit' : 'AI renovation concept',
     );
+  }
+
+  Future<void> openDesign(DesignVersion design) async {
+    if (busy || widget.store.isDesignDeleted(design.id)) return;
+    setState(() => designId = design.id);
+    await leave(destination: _SetupExit.workspace);
   }
 
   String previewPrompt() {
@@ -311,6 +419,7 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
     ]),
     builder: (context, _) {
       final current = room;
+      final preview = selectedDesign;
       return SavedAppPage(
         page: {
           'page': 'setup',
@@ -397,7 +506,7 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
                     ScreenTool.help(
                       context,
                       title: 'Room setup tools',
-                      message: 'The four steps help you start a new room; you can open the workspace at any step without analysing or generating first. Workspace keeps your choices and opens directly next time. Use Guided room setup in the workspace to review the steps again. Adding another photo does not restart setup. The Home icon saves your progress and returns to Projects. Save keeps a complete project file. The top arrow leaves setup and saves your progress; bottom Back and Continue change steps. More tools includes Rooms & spaces and Finish later. Leaving without opening the workspace keeps the saved setup step for next time.',
+                      message: 'The four steps help you start a new room; you can open the workspace at any step without analysing or generating first. Tap a saved design to open its paint, crop, markup and refinement tools. Rooms with saved designs reopen in the workspace; unfinished rooms without designs resume their saved step. Guided room setup reopens the steps when needed. Home saves progress and returns to Projects in the current workspace. Save keeps a complete project file. The top arrow leaves setup; bottom Back and Continue change steps. More tools includes Rooms & spaces and Finish later.',
                     ),
                   ],
                 ),
@@ -431,6 +540,14 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
                     ),
                     if (message != null) Text(message!),
                     const SizedBox(height: 16),
+                    // Keep this slot mounted while results arrive: inserting it
+                    // conditionally could dispose an active multi-image request.
+                    _SetupSavedDesigns(
+                      store: widget.store,
+                      roomId: current.id,
+                      enabled: !busy,
+                      onOpen: openDesign,
+                    ),
                     if (step == 0) ...[
                       const Text(
                         'Your first photos are saved. Add more angles if useful and choose the primary view. This sets the camera viewpoint for the design.',
@@ -562,6 +679,7 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
                       ),
                       AiEditCard(
                         store: widget.store,
+                        showSavedPreview: false,
                         draft: draft,
                         onImproveBrief: (target) =>
                             move(target == BriefTarget.room ? 0 : 1),
@@ -574,10 +692,34 @@ class _RoomSetupScreenState extends State<RoomSetupScreen> {
                           if (mounted) setState(() => designId = design.id);
                         },
                       ),
-                      if (designId != null &&
-                          !widget.store.isDesignDeleted(designId!)) ...[
-                        const Text(
-                          'Design saved. Open the workspace to compare, approve or refine it.',
+                      if (preview != null &&
+                          widget.store.imageFor(preview.imageId) != null) ...[
+                        Text(
+                          preview.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        if (preview.aiProvider != null)
+                          AiUsageSummary(
+                            operation: 'Design',
+                            model: preview.aiModel,
+                            usage: preview.recipe?.toMap()['usage'] is Map
+                                ? AiUsage.fromMap(
+                                    preview.recipe!.toMap()['usage'] as Map,
+                                  )
+                                : null,
+                          ),
+                        ExpandableImage(
+                          bytes: widget.store.imageFor(preview.imageId)!,
+                          title: preview.title,
+                          height: 180,
+                        ),
+                        FilledButton.tonalIcon(
+                          key: const ValueKey('setup-edit-selected-design'),
+                          onPressed: busy ? null : () => openDesign(preview),
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Edit this design'),
                         ),
                       ],
                       DeletedDesignsCard(

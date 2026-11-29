@@ -1,5 +1,35 @@
 # Testing and storage reference
 
+## Saved-design Free editing acceptance - 29 November 2026
+
+1. In Free testing, create one room/original and generate three results. Move
+   Back through steps 3/2/1 and forward to 4: saved design count/images must stay.
+   Reopening guided setup must show stored results without another AI request.
+2. Use Open design workspace on step 4. It must leave the wizard and show the
+   selected result with paint/crop/markup tools. Normal room reopening with saved
+   designs must not resume an unfinished wizard. Explicit guided setup still works.
+3. From a workspace, reopen guided setup and tap a different saved thumbnail:
+   return to that image in the editor. Crop and save a new version without entering
+   an AI update prompt. Keep its parent/source and original bytes intact.
+4. Open Colours & tiles on the result and save local versions in Free, with no AI
+   request. Existing Standard-made results and crops must be usable after switching
+   Free: they belong to the original photo. Another original remains restricted.
+5. Use Projects home from setup and workspace, including with a failing reusable
+   project-file destination. Local draft/images must remain; navigate to Projects
+   and retain failed-export status for retry. A local save failure must still block
+   leaving. Home stays within the active private test/normal dataset.
+6. Check dataset expectations: Off returns to normal projects; Free and Standard
+   share test projects. Their saved images are separate. Do not clear browser/app
+   data or uninstall to retest this fix. Actual AI tests use your key and charges;
+   automated checks use synthetic images and mocked responses.
+
+Verification: **530 tests** pass, including five new end-to-end Free workflow
+checks and the original-ancestry/misbound-slot test. Actual crop saving, paint
+access/local version creation, three-image generation across all steps and Home
+with a failing reusable export destination are exercised. Static analysis is
+clean. Chrome source **5f6d838820** builds and is HTTP-verified at localhost:7357.
+No real provider call, owner-data reset or APK packaging was performed.
+
 ## Private tier simulator - 29 November 2026
 
 Samsung is not needed to test feature tiers. In a private build:

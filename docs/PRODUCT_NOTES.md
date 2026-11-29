@@ -1,5 +1,26 @@
 # Product and research reference
 
+## Free editing and completed setup navigation - 29 November 2026
+
+Owner reports generated previews disappearing when changing setup steps and
+Open workspace appearing to resume step four. The generation card's received
+list was ephemeral; version/photo records were durable. Setup now displays a
+storage-backed saved-design strip on every step, a durable final preview with
+usage details, and direct Edit actions. It keeps the generation card mounted
+during batches. Ordinary room entry with saved versions opens the workspace;
+explicit guided setup still resumes/reviews its steps. Existing data is retained.
+
+Local tools are Free. Existing Standard-made designs or crops must resolve to
+their original photo for allowance checks, rather than claiming the generated
+bitmap as another original. Saved ancestry is followed with cycle/missing-source
+checks, and a legacy result-bound slot is repaired only for that same original.
+Provider checks still run before billing; new originals do not gain a slot.
+
+Home to Projects requires a local save. A failed linked-file update now reports
+its failure and permits navigation while preserving local work and retry status.
+It stays in the active dataset. Off is normal work; Free and Standard share a
+separate persistent private test workspace. Tier switches do not clear images.
+
 ## Private tier testing without Samsung - 29 November 2026
 
 Owner needs interactive Free/Standard testing before real checkout exists.

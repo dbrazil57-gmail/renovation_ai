@@ -197,6 +197,98 @@ class RenovisionStore extends ChangeNotifier {
     await _claimFreePhotos([image], allowed);
   }
 
+  /// Existing designs may predate Free testing. Follow their saved ancestry so
+  /// the chosen Free photo is the immutable original, not an AI/cropped result.
+  Future<void> requireRoomImageFeature(
+    AppFeature feature,
+    String roomId,
+    String imageId, {
+    bool online = false,
+  }) async {
+    final allowed = await requireFeature(feature, online: online);
+    if (allowed.originalPhotoLimit == null) return;
+    checkRoomEditing(roomId);
+    final room = roomById(roomId);
+    if (room == null || !_roomHasImage(room, imageId)) {
+      throw const AccessFailure('The selected room image is unavailable.');
+    }
+    final designs = _storedDesigns
+        .where((design) => design.roomId == roomId)
+        .toList();
+    final byImage = {for (final design in designs) design.imageId: design};
+    final byId = {for (final design in designs) design.id: design};
+    String? originalFor(String id) {
+      final seen = <String>{};
+      while (!room.photoIds.contains(id)) {
+        final design = byImage[id];
+        if (!seen.add(id) || design == null) return null;
+        id =
+            design.sourceImageId ??
+            byId[design.parentId]?.imageId ??
+            room.originalId;
+      }
+      return id;
+    }
+
+    final rootId = originalFor(imageId);
+    if (rootId == null) {
+      throw const AccessFailure(
+        'The original photo for this design could not be identified. Saved images are kept.',
+      );
+    }
+    final root = imageFor(rootId), selected = imageFor(imageId);
+    if (root == null || selected == null) {
+      throw const AccessFailure(
+        'The original or selected photo is unavailable.',
+      );
+    }
+    try {
+      await _withPhotoAllowance((allowance) {
+        final rootHash = FreePhotoAllowance.fingerprint(root);
+        if (!allowance.originals.contains(rootHash)) {
+          // Older tests could bind the first selected AI result as the original.
+          // Repair that slot only when saved ancestry ties it to this same photo.
+          for (final design in designs) {
+            if (originalFor(design.imageId) != rootId) continue;
+            final bytes = imageFor(design.imageId);
+            if (bytes == null) continue;
+            final oldHash = FreePhotoAllowance.fingerprint(bytes);
+            if (allowance.originals.remove(oldHash)) {
+              allowance.originals.add(rootHash);
+              allowance.derivatives.updateAll(
+                (_, value) => value == oldHash ? rootHash : value,
+              );
+            }
+          }
+        }
+        allowance.claim([root], allowed.originalPhotoLimit!);
+        if (imageId != rootId) {
+          allowance.derivatives[FreePhotoAllowance.fingerprint(selected)] =
+              rootHash;
+        }
+      });
+    } on AccessFailure {
+      rethrow;
+    } catch (_) {
+      throw const AccessFailure(
+        'The Free photo history could not be saved. Check device storage; your images are retained.',
+      );
+    }
+  }
+
+  Future<void> requireAiImageAccess(
+    AppFeature feature,
+    String roomId,
+    String imageId,
+  ) async {
+    if (access.unrestricted) return;
+    try {
+      await requireRoomImageFeature(feature, roomId, imageId, online: true);
+    } on AccessFailure catch (error) {
+      throw AiFailure(error.message);
+    }
+  }
+
   // Serialize quota decisions with writes so double taps cannot create two
   // Free workspaces. Failed writes do not break subsequent requests.
   Future<T> _workspaceWrite<T>(Future<T> Function() action) {
@@ -1277,10 +1369,14 @@ class RenovisionStore extends ChangeNotifier {
     }
     if (aiProvider == null) {
       checkRoomEditing(roomId);
-      final allowed = await requireFeature(AppFeature.localTools);
-      final source = imageFor(sourceImageId ?? owningRoom.originalId);
-      if (source == null) throw StateError('The source photo is unavailable.');
-      await _claimFreePhotos([source], allowed);
+      if (imageFor(sourceImageId ?? owningRoom.originalId) == null) {
+        throw StateError('The source photo is unavailable.');
+      }
+      await requireRoomImageFeature(
+        AppFeature.localTools,
+        roomId,
+        sourceImageId ?? owningRoom.originalId,
+      );
     }
     if (paintRecipe != null) {
       final room = roomById(roomId);

@@ -20,6 +20,57 @@ RenovisionStore memoryTestStore({AppAccess? access}) => RenovisionStore(
 );
 
 void main() {
+  test('Free recognises Standard-created designs as derivatives of the original photo', () async {
+    final store = memoryTestStore();
+    await store.setPrivateTestTier(AppTier.standard);
+    final project = await store.createProject('Existing test');
+    final original = Uint8List.fromList([1]);
+    final room = await store.createRoom(
+      projectId: project.id,
+      name: 'Kitchen',
+      originalImage: original,
+    );
+    final design = await store.createDesign(
+      roomId: room.id,
+      image: Uint8List.fromList([2]),
+      title: 'Existing AI',
+      prompt: '',
+      aiProvider: 'openai',
+      sourceImageId: room.originalId,
+    );
+    await store.setPrivateTestTier(AppTier.free);
+    // Reproduce a result selected before the original-aware guard was added.
+    await store.requireImageFeature(
+      AppFeature.localTools,
+      Uint8List.fromList([2]),
+    );
+    await store.requireRoomImageFeature(
+      AppFeature.localTools,
+      room.id,
+      design.imageId,
+    );
+    await store.requireRoomImageFeature(
+      AppFeature.localTools,
+      room.id,
+      room.originalId,
+    );
+    await store.requireAiImageAccess(
+      AppFeature.aiDesign,
+      room.id,
+      design.imageId,
+    );
+    await store.ai.featureGuard!(AppFeature.aiDesign, [
+      Uint8List.fromList([2]),
+    ]);
+    await expectLater(
+      store.addRoomPhotos(room.id, [
+        Uint8List.fromList([3]),
+      ]),
+      throwsA(isA<AccessFailure>()),
+    );
+    expect(store.imageFor(room.originalId), original);
+    store.dispose();
+  });
   testWidgets(
     'Off leaves the nested test app and returns to untouched normal work',
     (tester) async {

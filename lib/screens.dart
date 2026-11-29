@@ -73,24 +73,32 @@ Widget roomEntry(
   RenovationRoom room, {
   bool forceSetup = false,
   bool returnToWorkspace = false,
-}) => room.setupComplete && !forceSetup
-    ? WorkspaceScreen(store: store, roomId: room.id)
-    : RoomSetupScreen(
-        store: store,
-        roomId: room.id,
-        workspace: (designId) => WorkspaceScreen(
-          store: store,
-          roomId: room.id,
-          initialDesignId: designId,
-        ),
-        settingsBuilder: (_) => settingsPage(store),
-        projectBuilder: (_) => ProjectScreen(
-          store: store,
-          project: store.projectById(room.projectId)!,
-        ),
-        projectsBuilder: (_) => AppShell(store: store),
-        returnToWorkspace: returnToWorkspace,
-      );
+}) {
+  final designs = store.designsFor(room.id);
+  if (!forceSetup && (room.setupComplete || designs.isNotEmpty)) {
+    return WorkspaceScreen(
+      store: store,
+      roomId: room.id,
+      initialDesignId: !room.setupComplete ? designs.firstOrNull?.id : null,
+    );
+  }
+  return RoomSetupScreen(
+    store: store,
+    roomId: room.id,
+    workspace: (designId) => WorkspaceScreen(
+      store: store,
+      roomId: room.id,
+      initialDesignId: designId,
+    ),
+    settingsBuilder: (_) => settingsPage(store),
+    projectBuilder: (_) => ProjectScreen(
+      store: store,
+      project: store.projectById(room.projectId)!,
+    ),
+    projectsBuilder: (_) => AppShell(store: store),
+    returnToWorkspace: returnToWorkspace,
+  );
+}
 
 Future<void> startRoomWithPhotos(
   BuildContext context,
@@ -682,7 +690,16 @@ class ProjectScreen extends StatelessWidget {
     if (store.ai.activity.active) return;
     try {
       if (store.documents.hasPending(project.id)) {
-        await store.documents.save(project.id);
+        try {
+          await store.documents.save(project.id);
+        } catch (_) {
+          if (context.mounted) {
+            notice(
+              context,
+              'Local work is saved. The project file could not be updated; retry Save project when its location is available.',
+            );
+          }
+        }
       }
       if (!context.mounted) return;
       Navigator.pushAndRemoveUntil<void>(
@@ -889,7 +906,7 @@ class ProjectScreen extends StatelessWidget {
                         title: Text(room.displayName),
                         subtitle: Text(
                           '${room.photoIds.length} photos · ${store.designsFor(room.id).length} design versions'
-                          '${room.setupComplete ? '' : '\nContinue setup · step ${room.setupStep + 1} of 4'}',
+                          '${room.setupComplete || store.designsFor(room.id).isNotEmpty ? '' : '\nContinue setup · step ${room.setupStep + 1} of 4'}',
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1916,7 +1933,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     }
   }
 
-  Future<bool> _save() async {
+  Future<bool> _save({bool navigating = false}) async {
     final saved = await draft.save();
     final projectId = widget.store.roomById(widget.roomId)!.projectId;
     if (saved && widget.store.documents.linked(projectId)) {
@@ -1929,7 +1946,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
             'Project file could not be saved. Local work is retained; retry Save project.',
           );
         }
-        return false;
+        return navigating;
       }
     }
     if (mounted) {
@@ -1960,7 +1977,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   Future<void> _goToProject({bool home = false}) async {
     if (aiPending ||
         widget.store.ai.activity.active ||
-        !await _save() ||
+        !await _save(navigating: true) ||
         !mounted) {
       return;
     }
@@ -2524,7 +2541,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     if (image == null) return false;
     try {
       widget.store.checkRoomEditing(room.id);
-      await widget.store.requireImageFeature(AppFeature.localTools, image);
+      final imageId = selectedId == null
+          ? selectedPhotoId
+          : widget.store
+                .designsFor(room.id)
+                .firstWhere((d) => d.id == selectedId)
+                .imageId;
+      await widget.store.requireRoomImageFeature(
+        AppFeature.localTools,
+        room.id,
+        imageId,
+      );
       return mounted;
     } on AccessFailure catch (error) {
       if (mounted) notice(context, error.message);

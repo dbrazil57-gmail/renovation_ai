@@ -5,6 +5,7 @@ import 'ai_widgets.dart';
 import 'room_analysis.dart';
 import 'room_draft.dart';
 import 'store.dart';
+import 'app_access.dart' show AppFeature;
 import 'ai_activity.dart';
 import 'context_help.dart';
 import 'ai_usage_widgets.dart';
@@ -170,6 +171,11 @@ class _RoomAnalysisCardState extends State<RoomAnalysisCard>
       }
       if (!mounted) return;
       setState(() => analysing = true);
+      await widget.store.requireAiImageAccess(
+        AppFeature.aiAnalysis,
+        request.roomId,
+        request.sourceImageId,
+      );
       final result = await widget.store.ai.analyse(
         image: request.image,
         supportingImages: request.supportingImages.values.toList(),

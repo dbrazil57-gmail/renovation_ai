@@ -1,5 +1,22 @@
 # RenoImagineAI feature status
 
+## Saved-result navigation and Free editing - 29 November 2026
+
+Setup displays persistent saved-design thumbnails across all steps. Generated
+results survive step navigation and reopening, and open directly in the full
+workspace for local editing. Existing results bypass an unfinished setup step
+on ordinary room entry; guided setup stays accessible when deliberately opened.
+Paint, crop and markup remain Free for the chosen original and its descendants.
+Original-aware checks cover results made before switching from Standard to Free,
+including repair of an older result mistakenly counted as the chosen original.
+
+Home returns to Projects after successful local saving even when a linked
+portable file cannot be updated; export failure is retained for retry. It does
+not leave the tier-testing dataset: Off returns to normal projects, while Free
+and Standard share their own test projects. No images or settings are cleared.
+All 530 tests/static analysis pass; Chrome source 5f6d838820 is HTTP-verified
+at localhost:7357. APK 1.0.21 remains unchanged.
+
 ## Private Free / Standard simulator - 29 November 2026
 
 Settings has an Off/Free/Standard pill in private builds. It opens a dedicated

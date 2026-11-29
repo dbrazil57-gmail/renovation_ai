@@ -1,5 +1,27 @@
 # RenoImagineAI next steps
 
+## Saved images, Free editing and Home - 29 November 2026
+
+- [x] Replace setup's transient generation previews with a storage-backed gallery
+  on all four steps. Keep active multi-image generation mounted while results
+  arrive. Preserve selected preview/model/usage details on the final step.
+- [x] Tap a saved result or Edit this design to leave setup for its full editor.
+  Normal room entry opens saved results instead of resuming unfinished step four;
+  guided setup remains available explicitly. Returning from setup selects the
+  requested result in the existing workspace.
+- [x] Keep Free paint/crop/markup available. Bind old generated/cropped results to
+  their immutable original through saved version ancestry, rather than counting
+  each result as another original. Repair an earlier misbound result only when
+  that same-photo ancestry is available; do not reset another-photo allowance.
+- [x] Home still requires successful local saving, but a failed linked project
+  file no longer prevents returning to Projects. Keep failed-export status and
+  images for retry. Home stays in the current normal/tier-testing workspace.
+- [x] Pass focused generation/navigation/crop-save/paint/Home and ancestry checks
+  using synthetic images. All 530 tests and static analysis pass. Chrome release
+  source 5f6d838820 is built and HTTP-verified at the existing localhost:7357.
+  The phone APK checksum is unchanged; no owner storage was reset.
+- [ ] Owner retest in Chrome after the update; APK packaging remains on request.
+
 ## Private tier simulator - 29 November 2026
 
 - [x] Add Settings > Tier testing with Off/Free/Standard pill in private builds.

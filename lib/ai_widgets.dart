@@ -8,6 +8,7 @@ import 'ai_usage.dart';
 import 'ai_usage_widgets.dart';
 import 'models.dart';
 import 'store.dart';
+import 'app_access.dart' show AppFeature;
 import 'ai_activity.dart';
 import 'image_viewer.dart';
 import 'room_draft.dart';
@@ -974,6 +975,11 @@ class _AiEditCardState extends State<AiEditCard>
       for (final (index, item) in requests.indexed) {
         if (!mounted || (index > 0 && stopAfterCurrent)) break;
         request = item;
+        await widget.store.requireAiImageAccess(
+          AppFeature.aiDesign,
+          item.roomId,
+          item.sourceImageId,
+        );
         widget.store.ai.activity.operation = requests.length == 1
             ? 'Design'
             : 'Design ${index + 1}/${requests.length}';

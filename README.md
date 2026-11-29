@@ -1,5 +1,16 @@
 # RenoImagineAI
 
+**Saved-design editing fix, 29 November 2026:** setup now reads saved versions
+from project storage on every step. Generated designs remain accessible after
+Back/Continue/reopening; tap a thumbnail or Edit this design for the full paint,
+crop, markup and refinement workspace. Rooms with saved results bypass unfinished
+setup on normal entry. Free follows version ancestry back to the original photo,
+including older Standard-created results and a safely repairable legacy binding.
+Home can leave after a successful local save even if a linked project file fails;
+the failed export remains visible for retry. Normal and tier-test data are kept.
+All **530 tests** and static analysis pass. Chrome source **5f6d838820** is
+HTTP-verified on localhost:7357. Refresh the page to load this fix; no new APK.
+
 **Private tier testing, 29 November 2026:** Settings now has an **Off / Free /
 Standard** pill. Free/Standard opens a separate persistent test workspace; Off
 returns to normal projects. The simulator applies actual limits/feature guards
