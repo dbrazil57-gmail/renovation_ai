@@ -6,6 +6,11 @@ Owner reports creating a personal Samsung Developer account, then entering
 Seller Portal and reaching Financial Information. Commercial approval is still
 unconfirmed; this form alone is not proof of publishing approval. No account was
 accessed or changed here.
+The owner then provides the portal warning: Private Commercial Seller is limited
+to Watch apps, while Android requires Corporate Commercial Distribution Seller.
+This confirms the Android route; it does not confirm approval of the owner's
+account or Australian individual/sole-trader eligibility. The guide's Yes action
+opens the corporate-request process, followed by D-U-N-S and application details.
 Rechecked the official preparation/IAP pages and the public corporate/private
 Seller Guide source on 29 November; local source copies are in ignored output.
 

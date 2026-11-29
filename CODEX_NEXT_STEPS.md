@@ -9,6 +9,9 @@
 - [x] Owner enters Seller Portal and reaches Financial Information. Explain the
   screenshot's USD 150 default/USD 50 minimum remittance as an earnings payout
   threshold, not a fee/deposit. No financial details or settings are changed here.
+- [x] Owner provides the explicit portal warning: Private Commercial is Watch-only;
+  Android needs Corporate Commercial Distribution Seller. Record that Yes opens
+  the request process, not proof of approval or individual-business eligibility.
 - [ ] Owner confirm commercial approval/status and obtain Samsung's answer on
   Australian individual/sole-trader eligibility and verification documents.
 - [ ] After eligibility, agree production package/signing, trial/product terms,
